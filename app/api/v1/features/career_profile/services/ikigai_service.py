@@ -394,7 +394,7 @@ class IkigaiService:
         }
         field_name = dim_field_map[dimension_name]
         existing_value = getattr(ikigai_resp, field_name)
-        if existing_value is not None:
+        if existing_value:  # {} = not answered yet (NOT NULL column default)
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST,
                 f"Dimensi '{dimension_name}' sudah dijawab sebelumnya dan tidak bisa diubah.",

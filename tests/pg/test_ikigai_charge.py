@@ -137,3 +137,23 @@ async def test_ikigai_start_without_candidates_is_refused_before_charging(db, ma
     assert session.status == "riasec_completed"
     assert balance_of(db, user) == 5
     assert ledger_rows(db, user) == []
+
+
+async def test_first_answer_saves_and_second_is_rejected(db, make_user, make_session):
+    user = make_user(balance=5)
+    session = make_session(user)
+    service = IkigaiService(db)
+    await service.start_ikigai_session(user=user, session_token=session.session_token)
+
+    kwargs = dict(
+        user=user, session_token=session.session_token, dimension_name="what_you_love",
+        selected_profession_ids=[7], selection_type="selected",
+        reasoning_text="Saya suka merancang sistem backend.",
+    )
+    saved = await service.submit_dimension(**kwargs)
+    assert saved.dimension_saved == "what_you_love"
+    assert saved.dimensions_completed == ["what_you_love"]
+
+    with pytest.raises(HTTPException) as exc:
+        await service.submit_dimension(**kwargs)
+    assert exc.value.status_code == 400
