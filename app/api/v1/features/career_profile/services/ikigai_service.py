@@ -50,6 +50,13 @@ from app.api.v1.features.career_profile.models.session import (
 )
 
 
+_IKIGAI_DIMENSIONS = (
+    "what_you_love", "what_you_are_good_at",
+    "what_the_world_needs", "what_you_can_be_paid_for",
+)
+_IKIGAI_CONTENT_KEYS = _IKIGAI_DIMENSIONS + tuple(f"{d}_option" for d in _IKIGAI_DIMENSIONS)
+
+
 def _require_ikigai_unlocked(session) -> None:
     if session.status not in IKIGAI_UNLOCKED_STATUSES:
         raise HTTPException(
@@ -127,10 +134,13 @@ class IkigaiService:
 
         if session.status == "riasec_completed":
             # Lock the session so a double tap or a retry pays only once.
+            # populate_existing: re-read the row under the lock instead of
+            # trusting the copy loaded before another request committed.
             locked = (
                 self.db.query(CareerProfileTestSession)
                 .filter(CareerProfileTestSession.id == session.id)
                 .with_for_update()
+                .populate_existing()
                 .one()
             )
             if locked.status == "riasec_completed":
@@ -315,11 +325,29 @@ class IkigaiService:
             if "profession_id" in item
         }
 
+        # A paid user must never get placeholder text: if the model left out a
+        # candidate or one of its fields, fail so the client can retry.
+        if not top_candidates or any(
+            not all(ai_map.get(c["profession_id"], {}).get(key) for key in _IKIGAI_CONTENT_KEYS)
+            for c in top_candidates
+        ):
+            logger.warning(
+                "ikigai_content_incomplete", session_id=session_id,
+                expected=len(top_candidates), received=len(ai_map),
+            )
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                {
+                    "error": "ikigai_content_unavailable",
+                    "message": "Konten Ikigai belum bisa dibuat. Coba lagi sebentar lagi.",
+                },
+            )
+
         result_candidates = []
         for c in top_candidates:
             pid = c["profession_id"]
             pc = prof_context_map.get(pid, {})
-            ai_data = ai_map.get(pid, {})
+            ai_data = ai_map[pid]
 
             result_candidates.append({
                 "profession_id": pid,
@@ -368,11 +396,7 @@ class IkigaiService:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found")
 
         _require_ikigai_unlocked(session)
-        if session.status != "ikigai_ongoing":
-            raise HTTPException(
-                status.HTTP_400_BAD_REQUEST,
-                "Sesi tidak bisa di-submit (bukan ikigai_ongoing)",
-            )
+        session = self._lock_open_session(session.id)
 
         ikigai_resp = (
             self.db.query(IkigaiResponse)
@@ -458,8 +482,35 @@ class IkigaiService:
                 message=f"Dimensi '{dimension_name}' berhasil disimpan.",
             )
 
-        # Semua 4 dimensi selesai → trigger scoring pipeline
+        # Semua 4 dimensi selesai → trigger scoring pipeline. The commit above
+        # released the lock; take it again so a duplicate request waits and
+        # then sees the session completed instead of scoring twice.
+        session = self._lock_open_session(session.id)
         return await self._run_finalize(session, ikigai_resp)
+
+    def _lock_open_session(self, session_id: int) -> CareerProfileTestSession:
+        """Lock the session row, re-read it, and require ikigai_ongoing."""
+        session = (
+            self.db.query(CareerProfileTestSession)
+            .filter(CareerProfileTestSession.id == session_id)
+            .with_for_update()
+            .populate_existing()
+            .one()
+        )
+        if session.status == "completed":
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                {
+                    "error": "session_already_completed",
+                    "message": "Tes Ikigai ini sudah selesai.",
+                },
+            )
+        if session.status != "ikigai_ongoing":
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                "Sesi tidak bisa di-submit (bukan ikigai_ongoing)",
+            )
+        return session
 
     async def _run_finalize(self, session, ikigai_resp):
         try:
@@ -596,7 +647,7 @@ class IkigaiService:
 
         dim_raw_scores: Dict[str, list] = {}
         for dim, result in zip(dim_order, gemini_results):
-            if isinstance(result, Exception):
+            if isinstance(result, Exception) or not result:
                 logger.error(
                     "ikigai_scoring_dim_failed",
                     dimension=dim,
@@ -604,14 +655,20 @@ class IkigaiService:
                     session_id=session.id,
                 )
                 failed_dimensions.append(dim)
-                fallback_used = True
-                # Fallback: semua profesi r_raw = 0.5
-                dim_raw_scores[dim] = [
-                    {"profession_id": pc["profession_id"], "r_raw": 0.5}
-                    for pc in profession_contexts
-                ]
             else:
                 dim_raw_scores[dim] = result
+
+        if failed_dimensions:
+            # Never complete a session on invented scores. The answers are
+            # saved; resubmitting the last dimension retries the scoring.
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                {
+                    "error": "ikigai_scoring_unavailable",
+                    "message": "Rekomendasimu belum bisa dihitung. Coba lagi sebentar lagi.",
+                    "failed_dimensions": failed_dimensions,
+                },
+            )
 
         # Normalisasi min-max per dimensi
         dim_scored: Dict[str, list] = {}

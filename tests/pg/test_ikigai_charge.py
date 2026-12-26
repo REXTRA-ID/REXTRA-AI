@@ -157,3 +157,68 @@ async def test_first_answer_saves_and_second_is_rejected(db, make_user, make_ses
     with pytest.raises(HTTPException) as exc:
         await service.submit_dimension(**kwargs)
     assert exc.value.status_code == 400
+
+
+async def test_second_connection_sees_unlock_and_does_not_charge(engine):
+    """Two requests race: B unlocks and commits while A already holds the
+    session row in its identity map. A must re-read the row under the lock."""
+    import uuid
+    from datetime import datetime, timezone
+
+    from sqlalchemy.orm import Session
+
+    from app.api.v1.features.career_profile.models.ikigai import (
+        IkigaiCandidateProfession, IkigaiResponse,
+    )
+    from app.api.v1.features.career_profile.models.session import CareerProfileTestSession
+    from app.db.models.token import TokenLedger, TokenWallet
+    from app.db.models.user import User
+
+    setup = Session(bind=engine)
+    user = User(id=uuid.uuid4(), fullname="Siswa Uji", email=f"{uuid.uuid4().hex}@example.com",
+                password="x", phone_number="0812", is_verified=True)
+    setup.add(user)
+    setup.flush()
+    wallet = TokenWallet(id=uuid.uuid4(), user_id=user.id, balance=6, updated_at=datetime.now(timezone.utc))
+    session = CareerProfileTestSession(user_id=user.id, session_token=str(uuid.uuid4()),
+                                       persona_type="PATHFINDER", test_goal="RECOMMENDATION",
+                                       uses_ikigai=True, status="riasec_completed")
+    setup.add_all([wallet, session])
+    setup.flush()
+    setup.add(IkigaiCandidateProfession(
+        test_session_id=session.id, total_candidates=1,
+        candidates_data={"candidates": [{"profession_id": 7, "display_order": 1}]}))
+    setup.commit()
+    user_id, session_id, token, wallet_id = user.id, session.id, session.session_token, wallet.id
+    setup.close()
+
+    a, b = Session(bind=engine), Session(bind=engine)
+    try:
+        service_a = IkigaiService(a)
+        # A has read the row (and keeps it, as a request handler does).
+        seen = service_a.session_repo.get_by_token(a, token)
+        assert seen.status == "riasec_completed"
+
+        await IkigaiService(b).start_ikigai_session(user=b.get(User, user_id), session_token=token)
+        b.commit()
+
+        await service_a.start_ikigai_session(user=a.get(User, user_id), session_token=token)
+        a.commit()
+
+        check = Session(bind=engine)
+        assert check.get(TokenWallet, wallet_id).balance == 3
+        assert check.query(TokenLedger).filter(TokenLedger.wallet_id == wallet_id).count() == 1
+        assert check.query(IkigaiResponse).filter(IkigaiResponse.test_session_id == session_id).count() == 1
+        check.close()
+    finally:
+        a.rollback(); b.rollback(); a.close(); b.close()
+        clean = Session(bind=engine)
+        clean.query(TokenLedger).filter(TokenLedger.wallet_id == wallet_id).delete()
+        clean.query(IkigaiResponse).filter(IkigaiResponse.test_session_id == session_id).delete()
+        clean.query(IkigaiCandidateProfession).filter(
+            IkigaiCandidateProfession.test_session_id == session_id).delete()
+        clean.query(CareerProfileTestSession).filter(CareerProfileTestSession.id == session_id).delete()
+        clean.query(TokenWallet).filter(TokenWallet.id == wallet_id).delete()
+        clean.query(User).filter(User.id == user_id).delete()
+        clean.commit()
+        clean.close()

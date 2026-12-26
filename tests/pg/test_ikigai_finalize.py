@@ -129,3 +129,59 @@ async def test_resubmitting_after_a_failed_scoring_retries_it(db, make_user, mak
     assert result.status == "completed"
     db.refresh(session)
     assert session.status == "completed"
+
+
+async def test_failed_scoring_is_503_and_keeps_session_open(db, make_user, make_session, monkeypatch):
+    user = make_user(balance=3)
+    session = make_session(user, candidates=(7, 9, 13))
+    good = ikigai_service.career_profile_ai_service.score_ikigai_batch
+
+    async def flaky(dimension_name, user_reasoning_text, profession_contexts):
+        if dimension_name == "what_the_world_needs":
+            raise RuntimeError("LLM down")
+        return await good(dimension_name, user_reasoning_text, profession_contexts)
+
+    monkeypatch.setattr(ikigai_service.career_profile_ai_service, "score_ikigai_batch", flaky)
+    with pytest.raises(HTTPException) as exc:
+        await _answer_all(db, user, session)
+
+    assert exc.value.status_code == 503
+    assert exc.value.detail["error"] == "ikigai_scoring_unavailable"
+    db.refresh(session)
+    assert session.status == "ikigai_ongoing"
+    assert db.query(CareerRecommendation).filter(CareerRecommendation.test_session_id == session.id).count() == 0
+
+    monkeypatch.setattr(ikigai_service.career_profile_ai_service, "score_ikigai_batch", good)
+    result = await IkigaiService(db).submit_dimension(
+        user=user, session_token=session.session_token, dimension_name=DIMENSIONS[-1],
+        selected_profession_ids=[7], selection_type="selected", reasoning_text="x" * 20,
+    )
+    assert result.status == "completed"
+
+
+async def test_scorer_raises_instead_of_flat_scores(monkeypatch):
+    from app.api.v1.features.career_profile.services.ai_service import career_profile_ai_service as ai
+
+    monkeypatch.setattr(ai, "call_ai_json", AsyncMock(side_effect=RuntimeError("no key")))
+    with pytest.raises(RuntimeError):
+        await type(ai).score_ikigai_batch(ai, "what_you_love", "teks", [{"profession_id": 7, "name": "A"}])
+
+    monkeypatch.setattr(ai, "call_ai_json", AsyncMock(return_value={"oops": 1}))
+    with pytest.raises(ValueError):
+        await type(ai).score_ikigai_batch(ai, "what_you_love", "teks", [{"profession_id": 7, "name": "A"}])
+
+
+async def test_submit_after_completion_says_completed(db, make_user, make_session):
+    """A retry of the last answer after the server already finished (the
+    first response was lost) gets a code the app can act on."""
+    user = make_user(balance=3)
+    session = make_session(user, candidates=(7, 9, 13))
+    await _answer_all(db, user, session)
+
+    with pytest.raises(HTTPException) as exc:
+        await IkigaiService(db).submit_dimension(
+            user=user, session_token=session.session_token, dimension_name=DIMENSIONS[-1],
+            selected_profession_ids=[7], selection_type="selected", reasoning_text="x" * 20,
+        )
+    assert exc.value.status_code == 409
+    assert exc.value.detail["error"] == "session_already_completed"

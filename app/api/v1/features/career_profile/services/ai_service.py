@@ -142,7 +142,7 @@ Potensi Senior: {prof.get('senior_level_path', {}).get('title', '-')} — {forma
             
             if not isinstance(parsed, list):
                 logger.error("ikigai_scoring_not_list", dimension=dimension_name)
-                return []
+                raise ValueError(f"ikigai scoring for {dimension_name} is not a list")
                 
             valid_ids = {p["profession_id"] for p in profession_contexts}
             result = []
@@ -159,8 +159,10 @@ Potensi Senior: {prof.get('senior_level_path', {}).get('title', '-')} — {forma
             
             return result
         except Exception as e:
+            # No flat 0.5 fallback: invented scores would rank professions at
+            # random. The caller fails the request so the user can retry.
             logger.error("ikigai_scoring_failed", dimension=dimension_name, error=str(e))
-            return [{"profession_id": p["profession_id"], "r_raw": 0.5} for p in profession_contexts]
+            raise
 
     async def generate_recommendation_narrative(
         self,
