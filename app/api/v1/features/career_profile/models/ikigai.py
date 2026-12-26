@@ -19,7 +19,8 @@ class IkigaiCandidateProfession(Base):
     candidates_data = Column(JSONB, nullable=False)
     total_candidates = Column(Integer, default=0)
     generation_strategy = Column(String(50), nullable=True)
-    created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
+    # Go names this column generated_at.
+    created_at = Column("generated_at", TIMESTAMP(timezone=True), server_default=func.now())
 
 class IkigaiResponse(Base):
     """
@@ -102,7 +103,8 @@ class IkigaiTotalScores(Base):
     scores_data = Column(JSONB, nullable=False)
     top_profession1_id = Column(BigInteger, nullable=True, name="top_profession1_id")
     top_profession2_id = Column(BigInteger, nullable=True, name="top_profession2_id")
-    calculated_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
+    # Go names this column created_at.
+    calculated_at = Column("created_at", TIMESTAMP(timezone=True), server_default=func.now())
 
     __table_args__ = (
         CheckConstraint(
