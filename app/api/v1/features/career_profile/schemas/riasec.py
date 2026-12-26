@@ -4,7 +4,8 @@ from datetime import datetime
 
 class RIASECAnswerItem(BaseModel):
     question_id: int
-    question_type: str       # "R", "I", "A", "S", "E", atau "C"
+    # Diabaikan server: tipe soal diturunkan dari question_id (riasec_type_for).
+    question_type: Optional[str] = None
     answer_value: int        # 1 (Sangat Tidak Setuju) - 5 (Sangat Setuju)
     answered_at: datetime    # Waktu user menjawab soal ini (untuk analytics)
 
@@ -14,11 +15,6 @@ class RIASECAnswerItem(BaseModel):
             raise ValueError("answer_value harus antara 1 dan 5")
         return v
 
-    @field_validator("question_type")
-    def validate_question_type(cls, v):
-        if v not in {"R", "I", "A", "S", "E", "C"}:
-            raise ValueError(f"question_type tidak valid: {v}")
-        return v
 
 
 class RIASECSubmitRequest(BaseModel):
@@ -79,7 +75,9 @@ from typing import List
 from pydantic import BaseModel
 
 class RIASECQuestionItem(BaseModel):
-    id: str
+    id: str              # kode soal, mis. "R1"
+    number: int          # ID numerik soal (1-72), sama dengan question_ids sesi
+    riasec_type: str     # R / I / A / S / E / C
     pertanyaan: str
 
 class RIASECQuestionListResponse(BaseModel):

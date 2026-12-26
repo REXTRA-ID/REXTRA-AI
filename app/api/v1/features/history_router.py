@@ -1,6 +1,8 @@
-from fastapi import APIRouter, Depends, Query, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from app.db.session import get_db
+from app.db.models.user import User
+from app.api.v1.dependencies.auth import get_current_user
 from app.api.v1.features.history_repo import HistoryRepository
 from app.api.v1.features.history_schema import HistoryResponse
 from app.core.rate_limit import limiter
@@ -12,13 +14,11 @@ router = APIRouter(prefix="/history", tags=["History"])
 @limiter.limit("30/minute")
 async def list_history(
         request: Request,
-        user_id: int = Query(..., description="User ID"),
+        current_user: User = Depends(get_current_user),
         db: Session = Depends(get_db)
 ):
-    """List history tes untuk user tertentu"""
-    repo = HistoryRepository()
-    history = repo.get_by_user_id(db, user_id)
-    return history
+    """Riwayat tes milik user pemilik token."""
+    return HistoryRepository().list_for_user(db, current_user.id)
 
 
 @router.get("/{history_id}", response_model=HistoryResponse)
@@ -26,16 +26,11 @@ async def list_history(
 async def get_history_detail(
         request: Request,
         history_id: int,
+        current_user: User = Depends(get_current_user),
         db: Session = Depends(get_db)
 ):
-    """Get detail single history"""
-    repo = HistoryRepository()
-    history = repo.get_by_id(db, history_id)
-
+    """Detail satu riwayat milik user pemilik token."""
+    history = HistoryRepository().get_for_user(db, current_user.id, history_id)
     if not history:
-        raise HTTPException(
-            status_code=404,
-            detail="History not found"
-        )
-
+        raise HTTPException(status_code=404, detail="History not found")
     return history

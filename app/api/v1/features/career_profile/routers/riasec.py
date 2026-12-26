@@ -12,6 +12,7 @@ from app.api.v1.features.career_profile.schemas.riasec import (
 )
 from app.db.models.user import User
 from app.api.v1.features.career_profile.models.riasec_question import RIASECQuestion
+from app.api.v1.features.career_profile.utils.riasec_types import riasec_type_for
 
 router = APIRouter(prefix="/career-profile/riasec")
 
@@ -25,23 +26,16 @@ def get_riasec_questions(
     """
     Ambil 72 soal RIASEC. Tidak butuh auth agar bisa diambil dengan mudah oleh Flutter via Go Backend.
     """
-    questions = db.query(RIASECQuestion).all()
-    # Sort berdasarkan type (R,I,A,S,E,C) dan ID
-    order = {'R': 0, 'I': 1, 'A': 2, 'S': 3, 'E': 4, 'C': 5}
-    def get_num(qid):
-        import re
-        m = re.search(r'\d+', qid)
-        return int(m.group()) if m else 0
-        
-    questions_sorted = sorted(
-        questions, 
-        key=lambda q: (order.get(q.riasec_type, 99), get_num(q.question_id))
-    )
-    
+    questions = db.query(RIASECQuestion).order_by(RIASECQuestion.id).all()
     return RIASECQuestionListResponse(
         data=[
-            RIASECQuestionItem(id=q.question_id, pertanyaan=q.question_text)
-            for q in questions_sorted
+            RIASECQuestionItem(
+                id=q.question_id,
+                number=q.id,
+                riasec_type=riasec_type_for(q.id),
+                pertanyaan=q.question_text,
+            )
+            for q in questions
         ]
     )
 

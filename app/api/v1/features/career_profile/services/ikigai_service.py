@@ -44,10 +44,10 @@ from app.api.v1.features.career_profile.services.user_career_profile_service imp
 from app.api.v1.features.career_profile.models.riasec import RIASECResult
 from app.models.profession import Profession
 from app.api.v1.dependencies.token import IKIGAI_TOKEN_COST, charge_tokens
-from app.api.v1.features.career_profile.models.session import CareerProfileTestSession
-
-# Statuses a session can only reach after its Ikigai phase was paid for.
-IKIGAI_UNLOCKED_STATUSES = ("ikigai_ongoing", "ikigai_completed", "completed")
+from app.api.v1.features.career_profile.models.session import (
+    IKIGAI_UNLOCKED_STATUSES,
+    CareerProfileTestSession,
+)
 
 
 def _require_ikigai_unlocked(session) -> None:

@@ -49,6 +49,7 @@ def engine():
         "users", "token_wallet", "token_ledger", "kenalidiri_categories",
         "careerprofile_test_sessions", "kenalidiri_history", "riasec_question_sets",
         "riasec_responses", "ikigai_responses", "ikigai_candidate_professions",
+        "riasec_codes", "riasec_results",
     ]
     by_name = {t.name: t for t in Base.metadata.tables.values()}
     tables = [by_name[name] for name in wanted]
@@ -57,6 +58,9 @@ def engine():
         conn.execute(text(
             "INSERT INTO kenalidiri_categories (id, category_code, category_name, detail_table_name, is_active) "
             "VALUES (3, 'CAREER_PROFILE', 'Tes Profil Karier', 'careerprofile_test_sessions', true)"
+        ))
+        conn.execute(text(
+            "INSERT INTO riasec_codes (id, riasec_code, riasec_title) VALUES (1, 'IRC', 'Investigative-Realistic-Conventional')"
         ))
     yield eng
     eng.dispose()

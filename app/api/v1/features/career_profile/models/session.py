@@ -4,6 +4,10 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
 from app.db.base import Base
 
+# Status sesi setelah Ikigai dibuka (3 token sudah dibayar).
+IKIGAI_UNLOCKED_STATUSES = ("ikigai_ongoing", "ikigai_completed", "completed")
+
+
 class CareerProfileTestSession(Base):
     __tablename__ = "careerprofile_test_sessions"
 
