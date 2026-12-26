@@ -394,6 +394,13 @@ class IkigaiService:
         }
         field_name = dim_field_map[dimension_name]
         existing_value = getattr(ikigai_resp, field_name)
+        all_answered = all(
+            getattr(ikigai_resp, f) for f in dim_field_map.values()
+        )
+        if existing_value and all_answered:
+            # Every dimension is saved but the session is still open: the
+            # scoring failed last time. Retry it instead of stranding the user.
+            return await self._run_finalize(session, ikigai_resp)
         if existing_value:  # {} = not answered yet (NOT NULL column default)
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST,
@@ -452,16 +459,20 @@ class IkigaiService:
             )
 
         # Semua 4 dimensi selesai → trigger scoring pipeline
+        return await self._run_finalize(session, ikigai_resp)
+
+    async def _run_finalize(self, session, ikigai_resp):
         try:
-            result = await self._finalize_ikigai(session, ikigai_resp)
-            return result
+            return await self._finalize_ikigai(session, ikigai_resp)
         except HTTPException:
+            self.db.rollback()
             raise
         except Exception as e:
+            self.db.rollback()
             logger.error("ikigai_finalize_failed", error=str(e), session_id=session.id)
             raise HTTPException(
                 status.HTTP_500_INTERNAL_SERVER_ERROR,
-                f"Gagal menghitung skor final: {str(e)}",
+                "Gagal menghitung rekomendasimu. Kirim lagi jawaban terakhir untuk mencoba ulang.",
             )
 
     # --------------------------------------------------------------------------

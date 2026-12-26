@@ -6,6 +6,7 @@ mapped in isolation) are stubbed; every write goes to Postgres.
 from unittest.mock import AsyncMock
 
 import pytest
+from fastapi import HTTPException
 
 from app.api.v1.features.career_profile.models.result import CareerRecommendation
 from app.api.v1.features.career_profile.models.riasec import RIASECResult
@@ -99,3 +100,32 @@ async def test_narrative_failure_still_leaves_one_recommendation(db, make_user, 
     recs = db.query(CareerRecommendation).filter(CareerRecommendation.test_session_id == session.id).all()
     assert len(recs) == 1
     assert [p["profession_id"] for p in recs[0].recommendations_data["recommended_professions"]][0] == 7
+
+
+async def test_resubmitting_after_a_failed_scoring_retries_it(db, make_user, make_session, monkeypatch):
+    user = make_user(balance=3)
+    session = make_session(user, candidates=(7, 9, 13))
+    real_finalize = IkigaiService._finalize_ikigai
+    calls = {"n": 0}
+
+    async def flaky(self, s, resp):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("LLM down")
+        return await real_finalize(self, s, resp)
+
+    monkeypatch.setattr(IkigaiService, "_finalize_ikigai", flaky)
+
+    with pytest.raises(HTTPException) as exc:
+        await _answer_all(db, user, session)
+    assert exc.value.status_code == 500
+
+    result = await IkigaiService(db).submit_dimension(
+        user=user, session_token=session.session_token, dimension_name="what_you_can_be_paid_for",
+        selected_profession_ids=[7], selection_type="selected",
+        reasoning_text="Saya suka merancang sistem dan memecahkan masalah.",
+    )
+
+    assert result.status == "completed"
+    db.refresh(session)
+    assert session.status == "completed"
