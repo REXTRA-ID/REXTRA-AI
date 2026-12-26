@@ -29,6 +29,7 @@ class CareerProfileTestSession(Base):
     riasec_completed_at = Column(TIMESTAMP(timezone=True), nullable=True)   # Diisi saat RIASEC selesai
     ikigai_completed_at = Column(TIMESTAMP(timezone=True), nullable=True)   # Diisi saat Ikigai selesai
     completed_at = Column(TIMESTAMP(timezone=True), nullable=True)          # Diisi saat seluruh tes selesai
+    ikigai_unlocked_at = Column(TIMESTAMP(timezone=True), nullable=True)    # Diisi saat token Ikigai dipotong
 
     # Versioning untuk keperluan audit
     algorithm_version = Column(String(20), nullable=True, default="1.0")

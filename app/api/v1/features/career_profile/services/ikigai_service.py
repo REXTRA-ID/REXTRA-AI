@@ -43,6 +43,22 @@ from app.api.v1.features.career_profile.models.result import CareerRecommendatio
 from app.api.v1.features.career_profile.services.user_career_profile_service import UserCareerProfileService
 from app.api.v1.features.career_profile.models.riasec import RIASECResult
 from app.models.profession import Profession
+from app.api.v1.dependencies.token import IKIGAI_TOKEN_COST, charge_tokens
+from app.api.v1.features.career_profile.models.session import CareerProfileTestSession
+
+# Statuses a session can only reach after its Ikigai phase was paid for.
+IKIGAI_UNLOCKED_STATUSES = ("ikigai_ongoing", "ikigai_completed", "completed")
+
+
+def _require_ikigai_unlocked(session) -> None:
+    if session.status not in IKIGAI_UNLOCKED_STATUSES:
+        raise HTTPException(
+            status.HTTP_402_PAYMENT_REQUIRED,
+            detail={
+                "error": "ikigai_locked",
+                "message": "Buka Ikigai dulu untuk melanjutkan.",
+            },
+        )
 
 logger = structlog.get_logger()
 
@@ -91,13 +107,28 @@ class IkigaiService:
             )
 
         if session.status == "riasec_completed":
-            session.status = "ikigai_ongoing"
+            # Lock the session so a double tap or a retry pays only once.
+            locked = (
+                self.db.query(CareerProfileTestSession)
+                .filter(CareerProfileTestSession.id == session.id)
+                .with_for_update()
+                .one()
+            )
+            if locked.status == "riasec_completed":
+                charge_tokens(
+                    self.db,
+                    user_id=user.id,
+                    amount=IKIGAI_TOKEN_COST,
+                    description="Buka Ikigai — Tes Profil Karier",
+                    metadata={"session_token": session_token, "feature": "IKIGAI"},
+                )
+                locked.status = "ikigai_ongoing"
+                locked.ikigai_unlocked_at = datetime.now(timezone.utc)
 
-            # === PERBAIKAN TEMUAN 1: INSERT placeholder IkigaiResponse dalam transaksi yang sama ===
-            # Menjamin setiap sesi ikigai_ongoing selalu punya baris di ikigai_responses.
-            # Kolom dimensi dibiarkan NULL — diisi bertahap via submit_dimension.
-            placeholder = IkigaiResponse(test_session_id=session.id)
-            self.db.add(placeholder)
+                # Every ikigai_ongoing session has an ikigai_responses row;
+                # dimensions are filled in by submit_dimension.
+                self.db.add(IkigaiResponse(test_session_id=locked.id))
+            # Commit the payment before the slow, failure-prone LLM call.
             self.db.commit()
 
         # Cek Redis cache
@@ -162,6 +193,7 @@ class IkigaiService:
                 "Hanya sesi RECOMMENDATION yang bisa mengakses konten Ikigai",
             )
 
+        _require_ikigai_unlocked(session)
         if session.status != "ikigai_ongoing":
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST,
@@ -280,6 +312,14 @@ class IkigaiService:
                     "what_the_world_needs": ai_data.get("what_the_world_needs", "Deskripsi tidak tersedia."),
                     "what_you_can_be_paid_for": ai_data.get("what_you_can_be_paid_for", "Deskripsi tidak tersedia."),
                 },
+                # One-sentence answer options shown in the Ikigai test.
+                "dimension_options": {
+                    dim: ai_data.get(f"{dim}_option", "Opsi tidak tersedia.")
+                    for dim in (
+                        "what_you_love", "what_you_are_good_at",
+                        "what_the_world_needs", "what_you_can_be_paid_for",
+                    )
+                },
             })
 
         return result_candidates
@@ -307,6 +347,7 @@ class IkigaiService:
         if not session or session.user_id != user.id:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found")
 
+        _require_ikigai_unlocked(session)
         if session.status != "ikigai_ongoing":
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST,

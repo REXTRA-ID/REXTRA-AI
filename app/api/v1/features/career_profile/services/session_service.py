@@ -17,7 +17,6 @@ from app.db.models.user import User
 from app.api.v1.features.career_profile.models.session import CareerProfileTestSession
 from app.api.v1.features.career_profile.models.riasec import RIASECQuestionSet
 from app.db.models.kenalidiri_history import KenaliDiriHistory
-from app.api.v1.dependencies.token import check_and_deduct_token
 
 # ID kategori "Tes Profil Karier" di tabel kenalidiri_categories
 # category_code = CAREER_PROFILE, id = 3 (sesuai seed data)
@@ -85,7 +84,7 @@ class SessionService:
         """
         Setup lengkap sesi tes baru dalam satu transaksi:
         0. Poin 9: Cek retake protection SEBELUM potong token
-        1. Potong token (hanya RECOMMENDATION)
+        1. (Tidak ada potongan token: RIASEC gratis, Ikigai dibayar saat dibuka)
         2. INSERT careerprofile_test_sessions
         3. INSERT kenalidiri_history (dengan category_id = 3)
         4. Generate & INSERT riasec_question_sets
@@ -98,14 +97,7 @@ class SessionService:
             # === STEP 0 (Poin 9): Retake protection SEBELUM potong token ===
             self._check_no_active_session(user.id)
 
-            # === STEP 1: Token check (hanya RECOMMENDATION) ===
-            if test_goal == "RECOMMENDATION":
-                check_and_deduct_token(
-                    user=user,
-                    db=self.db,
-                    amount=3,
-                    description="Pemakaian Tes Profil Karier — Rekomendasi Profesi",
-                )
+            # RIASEC is free; Ikigai is charged when it is unlocked (IkigaiService).
 
             # === STEP 2: INSERT careerprofile_test_sessions ===
             session_token = str(uuid.uuid4())
