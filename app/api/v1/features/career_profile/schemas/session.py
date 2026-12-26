@@ -68,6 +68,7 @@ class SessionStateResponse(BaseModel):
     question_ids: List[int]
     target_profession_id: Optional[int] = None
     ikigai_unlocked: bool
+    ikigai_dimensions_completed: List[str] = []
 
 
 class CancelSessionResponse(BaseModel):

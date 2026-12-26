@@ -18,6 +18,7 @@ from app.api.v1.features.career_profile.models.session import (
     CareerProfileTestSession,
 )
 from app.api.v1.features.career_profile.models.riasec import RIASECQuestionSet
+from app.api.v1.features.career_profile.models.ikigai import IkigaiResponse
 from app.db.models.kenalidiri_history import KenaliDiriHistory
 
 # ID kategori "Tes Profil Karier" di tabel kenalidiri_categories
@@ -232,7 +233,25 @@ class SessionService:
             "question_ids": list(question_set.question_ids) if question_set else [],
             "target_profession_id": session.target_profession_id,
             "ikigai_unlocked": session.status in IKIGAI_UNLOCKED_STATUSES,
+            "ikigai_dimensions_completed": self._answered_dimensions(session.id),
         }
+
+    def _answered_dimensions(self, session_id: int) -> list:
+        """Ikigai dimensions already answered, in test order ({} = not yet)."""
+        resp = (
+            self.db.query(IkigaiResponse)
+            .filter(IkigaiResponse.test_session_id == session_id)
+            .first()
+        )
+        if not resp:
+            return []
+        columns = [
+            ("what_you_love", resp.dimension_1_love),
+            ("what_you_are_good_at", resp.dimension_2_good_at),
+            ("what_the_world_needs", resp.dimension_3_world_needs),
+            ("what_you_can_be_paid_for", resp.dimension_4_paid_for),
+        ]
+        return [name for name, value in columns if value]
 
     def cancel_session(self, user: User, session_token: str) -> dict:
         """Batalkan tes RIASEC yang sedang berjalan; riwayatnya jadi 'abandoned'."""

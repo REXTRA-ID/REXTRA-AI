@@ -42,6 +42,33 @@ def test_session_state_returns_question_ids(db, make_user):
     assert state["target_profession_id"] is None
 
 
+def test_session_state_lists_answered_ikigai_dimensions(db, make_user, make_session):
+    from app.api.v1.features.career_profile.models.ikigai import IkigaiResponse
+
+    user = make_user()
+    session = make_session(user, status="ikigai_ongoing")
+    db.add(IkigaiResponse(
+        test_session_id=session.id,
+        dimension_1_love={"selection_type": "selected", "reasoning_text": "x"},
+        dimension_2_good_at={},
+        dimension_3_world_needs={"selection_type": "not_selected", "reasoning_text": "y"},
+        dimension_4_paid_for={},
+    ))
+    db.flush()
+
+    state = SessionService(db).get_session_state(user, session.session_token)
+
+    assert state["ikigai_dimensions_completed"] == [
+        "what_you_love", "what_the_world_needs"]
+
+
+def test_session_state_without_ikigai_has_no_answered_dimensions(db, make_user):
+    user = make_user()
+    started = _start(db, user)
+    state = SessionService(db).get_session_state(user, started["session_token"])
+    assert state["ikigai_dimensions_completed"] == []
+
+
 def test_session_state_of_another_user_is_404(db, make_user):
     owner, other = make_user(), make_user()
     started = _start(db, owner)
