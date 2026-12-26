@@ -46,11 +46,12 @@ class IkigaiResponse(Base):
     #   "reasoning_text": str,
     #   "answered_at": "ISO8601"
     # }
-    # NULL saat baru di-INSERT, diisi via UPDATE per dimensi
-    dimension_1_love        = Column(JSONB, nullable=True, name="dimension1_love")
-    dimension_2_good_at     = Column(JSONB, nullable=True, name="dimension2_good_at")
-    dimension_3_world_needs = Column(JSONB, nullable=True, name="dimension3_world_needs")
-    dimension_4_paid_for    = Column(JSONB, nullable=True, name="dimension4_paid_for")
+    # {} saat baru di-INSERT (kolom NOT NULL di tabel Go), diisi via UPDATE per dimensi.
+    # Kosong ({}) dibaca sebagai "belum dijawab".
+    dimension_1_love        = Column(JSONB, nullable=False, default=dict, name="dimension1_love")
+    dimension_2_good_at     = Column(JSONB, nullable=False, default=dict, name="dimension2_good_at")
+    dimension_3_world_needs = Column(JSONB, nullable=False, default=dict, name="dimension3_world_needs")
+    dimension_4_paid_for    = Column(JSONB, nullable=False, default=dict, name="dimension4_paid_for")
 
     completed    = Column(Boolean, nullable=False, default=False)
     created_at   = Column(TIMESTAMP(timezone=True), server_default=func.now())
