@@ -1,39 +1,78 @@
 # app/api/v1/dependencies/auth.py
-from fastapi import Depends, HTTPException, status, Header
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
+import jwt
+from app.core.config import settings
 from app.db.session import get_db
 from app.db.models.user import User
 import uuid
 
 ALLOWED_ROLES = {"USER", "EXPERT"}
 
+# Tokens are issued by the Golang backend: HS256, signed with the shared
+# JWT_SECRET, carrying user_id and a "purpose" claim.
+JWT_ALGORITHM = "HS256"
+ACCESS_PURPOSE = "access"
+
+bearer_scheme = HTTPBearer(auto_error=False)
+
+
+def _unauthorized(detail: str) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=detail,
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+def decode_access_token(token: str) -> uuid.UUID:
+    """Verify a login token from the Golang backend and return its user id.
+
+    Rejects bad signatures, expired tokens, tokens without exp, and email-link
+    tokens (verify_email / reset_password). Access tokens issued before the
+    purpose claim existed have none and are still accepted.
+    """
+    try:
+        claims = jwt.decode(
+            token,
+            settings.JWT_SECRET,
+            algorithms=[JWT_ALGORITHM],
+            options={"require": ["exp"]},
+        )
+    except jwt.ExpiredSignatureError:
+        raise _unauthorized("Token sudah kedaluwarsa, silakan login ulang")
+    except jwt.InvalidTokenError:
+        raise _unauthorized("Token tidak valid")
+
+    if claims.get("purpose") not in (None, "", ACCESS_PURPOSE):
+        raise _unauthorized("Token tidak valid")
+
+    try:
+        return uuid.UUID(str(claims.get("user_id")))
+    except ValueError:
+        raise _unauthorized("Token tidak valid")
+
+
 async def get_current_user(
-    x_user_id: str = Header(..., description="UUID user dari JWT yang sudah divalidasi Golang"),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db)
 ) -> User:
     """
-    Ambil user dari DB berdasarkan x-user-id di header.
-    
-    Catatan implementasi:
-    Header x-user-id dikirim Flutter setelah JWT divalidasi di Golang service.
-    Untuk production yang lebih ketat, FastAPI bisa memvalidasi JWT secara mandiri
-    menggunakan shared secret atau public key dari Golang auth service.
-    Untuk sekarang, user_id di-lookup langsung ke database.
+    Ambil user dari header `Authorization: Bearer <JWT>`.
+
+    JWT diterbitkan oleh backend Golang dan diverifikasi di sini dengan
+    JWT_SECRET yang sama, jadi user_id tidak bisa dipalsukan oleh klien.
+    Header x-user-id tidak lagi dipercaya.
     """
-    try:
-        user_uuid = uuid.UUID(x_user_id)
-    except ValueError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Format user ID tidak valid"
-        )
+    if credentials is None:
+        raise _unauthorized("Token tidak ditemukan")
+
+    user_uuid = decode_access_token(credentials.credentials)
 
     user = db.query(User).filter(User.id == user_uuid).first()
     if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User tidak ditemukan"
-        )
+        raise _unauthorized("User tidak ditemukan")
     return user
 
 

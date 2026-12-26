@@ -44,6 +44,8 @@ services:
 
       # Security
       SECRET_KEY: ${SECRET_KEY:-your-super-secret-key-change-in-production}
+      # Must equal rextra-backend's JWT_SECRET
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set (same as rextra-backend)}
 
 volumes:
   postgres_data:

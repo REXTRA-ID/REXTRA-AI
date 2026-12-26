@@ -1,3 +1,4 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -32,6 +33,8 @@ class Settings(BaseSettings):
 
     # Security
     SECRET_KEY: str
+    # Same value as the Golang backend's JWT_SECRET: used to verify its login tokens.
+    JWT_SECRET: str = Field(min_length=1)
 
     # Monitoring
     SENTRY_DSN: str | None = None
