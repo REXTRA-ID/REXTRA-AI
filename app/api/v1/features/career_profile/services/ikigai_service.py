@@ -468,6 +468,18 @@ class IkigaiService:
     # PHASE 2 INTERNAL: SCORING PIPELINE
     # --------------------------------------------------------------------------
 
+    def _user_riasec_code(self, session) -> Optional[str]:
+        riasec_res = (
+            self.db.query(RIASECResult)
+            .filter(RIASECResult.test_session_id == session.id)
+            .first()
+        )
+        if not riasec_res:
+            return None
+        from app.api.v1.features.career_profile.models.riasec import RIASECCode
+        code_obj = self.db.query(RIASECCode).filter(RIASECCode.id == riasec_res.riasec_code_id).first()
+        return code_obj.riasec_code if code_obj else None
+
     async def _finalize_ikigai(self, session, ikigai_resp: IkigaiResponse):
         """
         Pipeline scoring Ikigai sesuai Brief Part 2.
@@ -755,10 +767,13 @@ class IkigaiService:
         tot_score_db = IkigaiTotalScores(
             test_session_id=session.id,
             scores_data=total_scores_jsonb,
-            top_profession_1_id=top_1_id,
-            top_profession_2_id=top_2_id,
+            top_profession1_id=top_1_id,
+            top_profession2_id=top_2_id,
         )
         self.db.add(tot_score_db)
+
+        # Kode RIASEC user (None bila hasil RIASEC tidak ada); dipakai profil & narasi.
+        user_riasec_code = self._user_riasec_code(session)
 
         # ------------------------------------------------------------------
         # STEP 9: Update status sesi & kenalidiri_history
@@ -782,15 +797,14 @@ class IkigaiService:
 
         # ── AUTO-SAVE user_career_profiles (tes RECOMMENDATION pertama) ──────
         try:
-            # Ambil ID dari hasil rekomendasi yang baru saja dibuat
-            _ucp_svc = UserCareerProfileService(self.db)
-            _ucp_svc.auto_save_if_first(
-                user_id=session.user_id,
-                session=session,
-                top_profession1_id=top_1_id,
-                top_profession2_id=top_2_id,
-                riasec_code=user_riasec_code,
-            )
+            with self.db.begin_nested():
+                UserCareerProfileService(self.db).auto_save_if_first(
+                    user_id=session.user_id,
+                    session=session,
+                    top_profession1_id=top_1_id,
+                    top_profession2_id=top_2_id,
+                    riasec_code=user_riasec_code,
+                )
         except Exception as _ucp_err:
             logger.warning("user_career_profile_auto_save_failed", error=str(_ucp_err))
 
@@ -812,7 +826,7 @@ class IkigaiService:
         # ------------------------------------------------------------------
         # Definisikan top_2_scores di luar try agar fallback bisa akses
         top_2_scores = total_scores[:2]
-        user_riasec_code = "Unknown"
+        narrative_code = user_riasec_code or "Unknown"
 
         # INSERT minimal dulu — pastikan row ada meski narrative gagal
         try:
@@ -850,19 +864,6 @@ class IkigaiService:
                 for dim in IKIGAI_DIMENSIONS
             }
 
-            riasec_res = (
-                self.db.query(RIASECResult)
-                .filter(RIASECResult.test_session_id == session.id)
-                .first()
-            )
-            # FIX: riasec_code kolom tidak ada di DB, ambil dari riasec_codes table via FK
-            if riasec_res:
-                from app.api.v1.features.career_profile.models.riasec import RIASECCode
-                code_obj = self.db.query(RIASECCode).filter(RIASECCode.id == riasec_res.riasec_code_id).first()
-                user_riasec_code = code_obj.riasec_code if code_obj else "Unknown"
-            else:
-                user_riasec_code = "Unknown"
-
             # Generate narrative (best-effort, boleh gagal)
             narrative_data = {}
             try:
@@ -871,7 +872,7 @@ class IkigaiService:
                     ikigai_responses=ikigai_responses_text,
                     top_2_professions=top_2_scores,
                     profession_details=profession_details,
-                    user_riasec_code=user_riasec_code,
+                    user_riasec_code=narrative_code,
                 )
             except Exception as narr_err:
                 logger.warning("narrative_generation_skipped", error=str(narr_err), session_id=session.id)
@@ -888,7 +889,7 @@ class IkigaiService:
                     "match_percentage": round(p["total_score"], 2),
                     "match_reasoning": reasoning,
                     "riasec_alignment": {
-                        "user_code": user_riasec_code,
+                        "user_code": narrative_code,
                         "profession_code": pc.get("riasec_code", "-"),
                         "congruence_score": p.get("congruence_score", 0),
                     },
@@ -907,7 +908,7 @@ class IkigaiService:
                 "ikigai_profile_summary": narrative_data.get("ikigai_profile_summary", {}),
                 "recommended_professions": recommended_professions,
                 "generation_context": {
-                    "user_riasec_code": user_riasec_code,
+                    "user_riasec_code": narrative_code,
                     "total_candidates_evaluated": len(total_scores),
                     "top_2_selection_method": "total_score_ranking",
                     "generation_timestamp": calculated_at,
@@ -951,6 +952,7 @@ class IkigaiService:
                 session_id=session.id,
             )
             # Fallback: simpan data minimal agar result endpoint tidak 404
+            self.db.rollback()
             try:
                 fallback_data = {
                     "ikigai_profile_summary": {},
@@ -961,14 +963,20 @@ class IkigaiService:
                          "match_reasoning": "", "riasec_alignment": {}}
                         for i, p in enumerate(top_2_scores)
                     ],
-                    "generation_context": {"user_riasec_code": user_riasec_code},
+                    "generation_context": {"user_riasec_code": narrative_code},
                     "points_awarded": None,
                 }
-                fallback_rec = CareerRecommendation(
-                    test_session_id=session.id,
-                    recommendations_data=fallback_data,
-                )
-                self.db.add(fallback_rec)
+                _fb_ids = [p["profession_id"] for p in top_2_scores]
+                rec_row = self.db.query(CareerRecommendation).filter(
+                    CareerRecommendation.test_session_id == session.id
+                ).first()
+                if rec_row is None:
+                    rec_row = CareerRecommendation(test_session_id=session.id)
+                    self.db.add(rec_row)
+                rec_row.recommendations_data = fallback_data
+                rec_row.top_profession1_id = _fb_ids[0] if len(_fb_ids) > 0 else None
+                rec_row.top_profession2_id = _fb_ids[1] if len(_fb_ids) > 1 else None
+                flag_modified(rec_row, "recommendations_data")
                 self.db.commit()
                 logger.info("recommendation_fallback_saved", session_id=session.id)
             except Exception as fb_err:
@@ -992,19 +1000,6 @@ class IkigaiService:
             )
             for p in total_scores
         ]
-
-        # ── AUTO-SAVE user_career_profiles (AKHIR SESI) ──────
-        try:
-            _ucp_svc = UserCareerProfileService(self.db)
-            _ucp_svc.auto_save_if_first(
-                user_id=session.user_id,
-                session=session,
-                top_profession1_id=top_1_id,
-                top_profession2_id=top_2_id,
-                riasec_code=user_riasec_code,
-            )
-        except Exception as _ucp_err:
-            logger.warning("user_career_profile_auto_save_failed", error=str(_ucp_err))
 
         return IkigaiCompletionResponse(
             session_token=session.session_token,

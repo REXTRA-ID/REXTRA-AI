@@ -40,6 +40,8 @@ def engine():
     import app.api.v1.features.career_profile.models.ikigai  # noqa: F401
     import app.api.v1.features.career_profile.models.riasec  # noqa: F401
     import app.api.v1.features.career_profile.models.session  # noqa: F401
+    import app.api.v1.features.career_profile.models.result  # noqa: F401
+    import app.api.v1.features.career_profile.models.user_career_profile  # noqa: F401
     with eng.begin() as conn:
         conn.execute(text('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"'))
         for name, values in ENUM_TYPES.items():
@@ -49,7 +51,8 @@ def engine():
         "users", "token_wallet", "token_ledger", "kenalidiri_categories",
         "careerprofile_test_sessions", "kenalidiri_history", "riasec_question_sets",
         "riasec_responses", "ikigai_responses", "ikigai_candidate_professions",
-        "riasec_codes", "riasec_results",
+        "riasec_codes", "riasec_results", "ikigai_dimension_scores", "ikigai_total_scores",
+        "career_recommendations", "user_career_profiles",
     ]
     by_name = {t.name: t for t in Base.metadata.tables.values()}
     tables = [by_name[name] for name in wanted]
