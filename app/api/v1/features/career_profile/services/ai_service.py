@@ -79,11 +79,8 @@ Potensi Senior: {prof.get('senior_level_path', {}).get('title', '-')} — {forma
             validated = []
             for item in parsed:
                 pid = item.get("profession_id")
-                if not item.get("what_you_love"): item["what_you_love"] = "Deskripsi tidak tersedia."
-                if not item.get("what_you_are_good_at"): item["what_you_are_good_at"] = "Deskripsi tidak tersedia."
-                if not item.get("what_the_world_needs"): item["what_the_world_needs"] = "Deskripsi tidak tersedia."
-                if not item.get("what_you_can_be_paid_for"): item["what_you_can_be_paid_for"] = "Deskripsi tidak tersedia."
-                
+                # Missing descriptions stay empty: the caller refuses to show
+                # a paid user "Deskripsi tidak tersedia." and fails with 503.
                 pname = prof_name_map.get(pid, "Profesi ini")
                 if not item.get("what_you_love_option"): item["what_you_love_option"] = f"Menjalankan aktivitas harian sebagai {pname}."
                 if not item.get("what_you_are_good_at_option"): item["what_you_are_good_at_option"] = f"Menguasai kompetensi teknis utama di bidang {pname}."
@@ -148,15 +145,20 @@ Potensi Senior: {prof.get('senior_level_path', {}).get('title', '-')} — {forma
             result = []
             seen_ids = set()
             for item in parsed:
-                pid = item.get("profession_id")
-                if pid in valid_ids and pid not in seen_ids:
-                    result.append({"profession_id": pid, "r_raw": round(float(item.get("r_raw", 0.5)), 4)})
+                try:
+                    pid = int(item.get("profession_id"))  # models sometimes send "7"
+                except (TypeError, ValueError):
+                    continue
+                if pid in valid_ids and pid not in seen_ids and item.get("r_raw") is not None:
+                    result.append({"profession_id": pid, "r_raw": round(float(item["r_raw"]), 4)})
                     seen_ids.add(pid)
-            
-            for pid in valid_ids:
-                if pid not in seen_ids:
-                    result.append({"profession_id": pid, "r_raw": 0.5})
-            
+
+            missing = valid_ids - seen_ids
+            if missing:
+                # An invented 0.5 would rank these professions at random.
+                raise ValueError(
+                    f"ikigai scoring for {dimension_name} lacks professions {sorted(missing)}"
+                )
             return result
         except Exception as e:
             # No flat 0.5 fallback: invented scores would rank professions at

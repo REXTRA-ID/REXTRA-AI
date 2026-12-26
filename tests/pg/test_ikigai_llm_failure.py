@@ -79,3 +79,13 @@ async def test_llm_missing_one_candidate_is_503(db, make_user, make_session, llm
     with pytest.raises(HTTPException) as exc:
         await IkigaiService(db).start_ikigai_session(user=user, session_token=session.session_token)
     assert exc.value.status_code == 503
+
+
+async def test_content_generator_leaves_missing_description_empty(monkeypatch):
+    from app.api.v1.features.career_profile.services.ai_service import career_profile_ai_service as ai
+
+    item = _item(7)
+    del item["what_you_love"]
+    monkeypatch.setattr(ai, "call_ai_json", AsyncMock(return_value=[item]))
+    out = await type(ai).generate_ikigai_content(ai, [{"profession_id": 7, "name": "A"}])
+    assert not out[0].get("what_you_love")

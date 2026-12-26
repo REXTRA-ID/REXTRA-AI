@@ -185,3 +185,74 @@ async def test_submit_after_completion_says_completed(db, make_user, make_sessio
         )
     assert exc.value.status_code == 409
     assert exc.value.detail["error"] == "session_already_completed"
+
+
+@pytest.mark.parametrize("answer", [
+    [],
+    [{"profession_id": 7, "r_raw": 0.8}],
+    [{"profession_id": 7, "r_raw": 0.8}, {"profession_id": 9}],
+], ids=["empty", "missing-profession", "missing-r_raw"])
+async def test_scorer_rejects_incomplete_answers(monkeypatch, answer):
+    from app.api.v1.features.career_profile.services.ai_service import career_profile_ai_service as ai
+
+    monkeypatch.setattr(ai, "call_ai_json", AsyncMock(return_value=answer))
+    with pytest.raises(ValueError):
+        await type(ai).score_ikigai_batch(
+            ai, "what_you_love", "teks", [{"profession_id": 7, "name": "A"}, {"profession_id": 9, "name": "B"}])
+
+
+async def test_scorer_accepts_string_ids(monkeypatch):
+    from app.api.v1.features.career_profile.services.ai_service import career_profile_ai_service as ai
+
+    monkeypatch.setattr(ai, "call_ai_json", AsyncMock(return_value=[
+        {"profession_id": "7", "r_raw": 0.8}, {"profession_id": "9", "r_raw": 0.2}]))
+    out = await type(ai).score_ikigai_batch(
+        ai, "what_you_love", "teks", [{"profession_id": 7, "name": "A"}, {"profession_id": 9, "name": "B"}])
+    assert sorted((r["profession_id"], r["r_raw"]) for r in out) == [(7, 0.8), (9, 0.2)]
+
+
+async def test_submit_while_scoring_is_409_not_a_wait(engine):
+    """A duplicate submit while another request holds the session (scoring
+    with the LLM) must answer at once: the DB session is synchronous, so a
+    blocking lock wait would freeze the event loop the holder needs."""
+    import uuid
+    from datetime import datetime, timezone
+
+    from sqlalchemy import text
+    from sqlalchemy.orm import Session
+
+    from app.api.v1.features.career_profile.models.session import CareerProfileTestSession
+    from app.db.models.user import User
+
+    setup = Session(bind=engine)
+    user = User(id=uuid.uuid4(), fullname="Siswa Uji", email=f"{uuid.uuid4().hex}@example.com",
+                password="x", phone_number="0812", is_verified=True)
+    setup.add(user)
+    setup.flush()
+    session = CareerProfileTestSession(
+        user_id=user.id, session_token=str(uuid.uuid4()), persona_type="PATHFINDER",
+        test_goal="RECOMMENDATION", uses_ikigai=True, status="ikigai_ongoing",
+        ikigai_unlocked_at=datetime.now(timezone.utc))
+    setup.add(session)
+    setup.commit()
+    user_id, session_id, token = user.id, session.id, session.session_token
+    setup.close()
+
+    holder, other = Session(bind=engine), Session(bind=engine)
+    try:
+        holder.execute(text("SELECT id FROM careerprofile_test_sessions WHERE id = :i FOR UPDATE"),
+                       {"i": session_id})
+        other.execute(text("SET lock_timeout = '2s'"))  # RED fails instead of hanging
+        with pytest.raises(HTTPException) as exc:
+            await IkigaiService(other).submit_dimension(
+                user=other.get(User, user_id), session_token=token, dimension_name=DIMENSIONS[0],
+                selected_profession_ids=[], selection_type="not_selected", reasoning_text="x" * 20)
+        assert exc.value.status_code == 409
+        assert exc.value.detail["error"] == "ikigai_scoring_in_progress"
+    finally:
+        holder.rollback(); other.rollback(); holder.close(); other.close()
+        clean = Session(bind=engine)
+        clean.query(CareerProfileTestSession).filter(CareerProfileTestSession.id == session_id).delete()
+        clean.query(User).filter(User.id == user_id).delete()
+        clean.commit()
+        clean.close()

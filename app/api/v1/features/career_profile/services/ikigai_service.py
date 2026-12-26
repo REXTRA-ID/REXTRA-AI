@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from typing import Dict, List, Any, Optional
 import time
 
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 from fastapi import HTTPException, status
@@ -483,20 +484,37 @@ class IkigaiService:
             )
 
         # Semua 4 dimensi selesai → trigger scoring pipeline. The commit above
-        # released the lock; take it again so a duplicate request waits and
-        # then sees the session completed instead of scoring twice.
+        # released the lock; take it again so a duplicate request cannot
+        # score the session a second time.
         session = self._lock_open_session(session.id)
         return await self._run_finalize(session, ikigai_resp)
 
     def _lock_open_session(self, session_id: int) -> CareerProfileTestSession:
-        """Lock the session row, re-read it, and require ikigai_ongoing."""
-        session = (
-            self.db.query(CareerProfileTestSession)
-            .filter(CareerProfileTestSession.id == session_id)
-            .with_for_update()
-            .populate_existing()
-            .one()
-        )
+        """Lock the session row, re-read it, and require ikigai_ongoing.
+
+        NOWAIT: the holder may be awaiting the LLM, and this DB session is
+        synchronous, so waiting here would block the event loop the holder
+        needs to finish. A busy session answers 409 at once instead.
+        """
+        try:
+            session = (
+                self.db.query(CareerProfileTestSession)
+                .filter(CareerProfileTestSession.id == session_id)
+                .with_for_update(nowait=True)
+                .populate_existing()
+                .one()
+            )
+        except OperationalError as e:
+            self.db.rollback()
+            if getattr(e.orig, "pgcode", None) != "55P03":  # lock_not_available
+                raise
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                {
+                    "error": "ikigai_scoring_in_progress",
+                    "message": "Rekomendasimu sedang dihitung. Tunggu sebentar, lalu coba lagi.",
+                },
+            )
         if session.status == "completed":
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
