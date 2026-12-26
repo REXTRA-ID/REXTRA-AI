@@ -122,3 +122,18 @@ def test_content_includes_dimension_options():
         dimension_content=dims, dimension_options=dims,
     )
     assert c.model_dump()["dimension_options"]["what_you_love"] == "a"
+
+
+async def test_ikigai_start_without_candidates_is_refused_before_charging(db, make_user, make_session):
+    user = make_user(balance=5)
+    session = make_session(user, candidates=())
+
+    with pytest.raises(HTTPException) as exc:
+        await IkigaiService(db).start_ikigai_session(user=user, session_token=session.session_token)
+
+    assert exc.value.status_code == 409
+    assert exc.value.detail["error"] == "no_candidates"
+    db.refresh(session)
+    assert session.status == "riasec_completed"
+    assert balance_of(db, user) == 5
+    assert ledger_rows(db, user) == []

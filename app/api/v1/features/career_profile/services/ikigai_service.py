@@ -71,6 +71,25 @@ IKIGAI_DIMENSIONS = [
 
 
 class IkigaiService:
+    def _require_candidates(self, session) -> None:
+        """Refuse to sell Ikigai when RIASEC found no profession to ask about."""
+        record = (
+            self.db.query(IkigaiCandidateProfession)
+            .filter(IkigaiCandidateProfession.test_session_id == session.id)
+            .first()
+        )
+        if not record or not (record.candidates_data or {}).get("candidates"):
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                {
+                    "error": "no_candidates",
+                    "message": (
+                        "Belum ada profesi yang cocok dengan hasil RIASEC-mu, "
+                        "jadi Ikigai belum bisa dibuka. Tokenmu tidak dipotong."
+                    ),
+                },
+            )
+
     def __init__(self, db: Session):
         self.db = db
         self.session_repo = SessionRepository(db)
@@ -115,6 +134,7 @@ class IkigaiService:
                 .one()
             )
             if locked.status == "riasec_completed":
+                self._require_candidates(locked)
                 charge_tokens(
                     self.db,
                     user_id=user.id,

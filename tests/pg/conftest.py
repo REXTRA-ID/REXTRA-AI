@@ -107,9 +107,10 @@ def make_user(db):
 
 @pytest.fixture
 def make_session(db):
+    from app.api.v1.features.career_profile.models.ikigai import IkigaiCandidateProfession
     from app.api.v1.features.career_profile.models.session import CareerProfileTestSession
 
-    def _make(user, status="riasec_completed", goal="RECOMMENDATION") -> CareerProfileTestSession:
+    def _make(user, status="riasec_completed", goal="RECOMMENDATION", candidates=(7, 9)) -> CareerProfileTestSession:
         s = CareerProfileTestSession(
             user_id=user.id,
             session_token=str(uuid.uuid4()),
@@ -120,6 +121,15 @@ def make_session(db):
         )
         db.add(s)
         db.flush()
+        if candidates is not None:
+            db.add(IkigaiCandidateProfession(
+                test_session_id=s.id,
+                candidates_data={"candidates": [
+                    {"profession_id": pid, "display_order": i + 1} for i, pid in enumerate(candidates)
+                ]},
+                total_candidates=len(candidates),
+            ))
+            db.flush()
         return s
 
     return _make
