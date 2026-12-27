@@ -13,6 +13,7 @@ from app.api.v1.router import api_v1_router
 from app.db.session import engine
 from app.db.base import Base
 from app.core.config import settings
+from app.core.validation import validation_exception_handler
 
 from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
 
@@ -97,17 +98,7 @@ app.include_router(api_v1_router)
 REQUEST_COUNT = Counter("app_requests_total", "Total request count")
 
 # Global exception handlers
-@app.exception_handler(RequestValidationError)
-async def validation_exception_handler(request: Request, exc: RequestValidationError):
-    """Handle validation errors"""
-    logger.error(f"Validation error: {exc.errors()}")
-    return JSONResponse(
-        status_code=422,
-        content={
-            "detail": "Validation error",
-            "errors": exc.errors()
-        }
-    )
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
 
 
 @app.exception_handler(SQLAlchemyError)

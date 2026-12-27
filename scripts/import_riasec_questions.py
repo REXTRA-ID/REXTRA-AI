@@ -1,65 +1,57 @@
-import os
+"""Load the 72 RIASEC questions from data/riasec_questions.json.
+
+riasec_questions.id must equal the JSON question_id (1-12 R, 13-24 I,
+25-36 A, 37-48 S, 49-60 E, 61-72 C): sessions store these ids and scoring
+derives each answer's type from them. Safe to run again.
+
+Run: python scripts/import_riasec_questions.py
+"""
 import json
+import os
 import sys
-from sqlalchemy.orm import Session
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from sqlalchemy import text
 
-from app.db.session import SessionLocal
-from app.api.v1.features.career_profile.models.riasec import RIASECQuestionSet
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-def import_riasec_questions():
-    db: Session = SessionLocal()
-    file_path = "data/riasec_questions.json"
-    
-    if not os.path.exists(file_path):
-        print(f"Error: File {file_path} tidak ditemukan!")
-        return
+from app.db.session import engine  # noqa: E402
 
-    try:
-        with open(file_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
+DATA_FILE = os.path.join(os.path.dirname(__file__), "..", "data", "riasec_questions.json")
 
-        set_version = data.get("set_version", "v1")
-        questions_list = data.get("questions", [])
+UPSERT = text(
+    """
+    INSERT INTO riasec_questions (id, question_id, riasec_type, question_text)
+    VALUES (:id, :code, :type, :text)
+    ON CONFLICT (id) DO UPDATE
+       SET question_id = EXCLUDED.question_id,
+           riasec_type = EXCLUDED.riasec_type,
+           question_text = EXCLUDED.question_text
+    """
+)
 
-        if not questions_list:
-            print("Error: Tidak ada data pertanyaan di dalam file JSON.")
-            return
 
-        print(f"Memproses {len(questions_list)} pertanyaan untuk versi {set_version}...")
+def main() -> None:
+    with open(DATA_FILE, encoding="utf-8") as f:
+        questions = json.load(f)["questions"]
+    if len(questions) != 72:
+        sys.exit(f"expected 72 questions, found {len(questions)}")
 
-        # 1. Nonaktifkan set lama
-        db.query(RIASECQuestionSet).filter(
-            RIASECQuestionSet.is_active == True
-        ).update({"is_active": False})
-
-        # 2. Cek apakah versi ini sudah ada
-        existing_set = db.query(RIASECQuestionSet).filter(
-            RIASECQuestionSet.set_version == set_version
-        ).first()
-
-        if existing_set:
-            print(f"Versi {set_version} ditemukan. Melakukan update data...")
-            existing_set.questions_data = questions_list
-            existing_set.is_active = True
-        else:
-            print(f"Membuat set pertanyaan baru versi {set_version}...")
-            new_set = RIASECQuestionSet(
-                set_version=set_version,
-                questions_data=questions_list,
-                is_active=True
+    with engine.begin() as conn:
+        for q in questions:
+            conn.execute(
+                UPSERT,
+                {
+                    "id": q["question_id"],
+                    "code": q["code"],
+                    "type": q["code"][0],
+                    "text": q["question_text"],
+                },
             )
-            db.add(new_set)
+        conn.execute(
+            text("SELECT setval(pg_get_serial_sequence('riasec_questions', 'id'), 72)")
+        )
+    print(f"imported {len(questions)} RIASEC questions")
 
-        db.commit()
-        print(f"SUKSES: 72 pertanyaan RIASEC berhasil diimpor sebagai '{set_version}'.")
-
-    except Exception as e:
-        print(f"Terjadi error saat impor: {e}")
-        db.rollback()
-    finally:
-        db.close()
 
 if __name__ == "__main__":
-    import_riasec_questions()
+    main()

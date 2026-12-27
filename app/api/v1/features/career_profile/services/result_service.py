@@ -20,6 +20,9 @@ RIASEC_LETTER_NAMES = {
     "S": "Social", "E": "Enterprising", "C": "Conventional",
 }
 
+RIASEC_DONE_STATUSES = ("riasec_completed", "ikigai_ongoing", "ikigai_completed", "completed")
+
+
 class ResultService:
 
     def __init__(self, db: Session):
@@ -27,14 +30,14 @@ class ResultService:
 
     # === PERBAIKAN TEMUAN 13: Tambah cek session.status == "completed" ===
     def _get_validated_session(
-        self, session_token: str, user: User
+        self, session_token: str, user: User, allowed_statuses: tuple = ("completed",)
     ) -> CareerProfileTestSession:
         session = self.db.query(CareerProfileTestSession).filter(
             CareerProfileTestSession.session_token == session_token
         ).first()
         if not session or str(session.user_id) != str(user.id):
             raise HTTPException(status_code=404, detail="Sesi tidak ditemukan atau bukan milik user ini")
-        if session.status != "completed":
+        if session.status not in allowed_statuses:
             raise HTTPException(
                 status_code=400,
                 detail="Sesi belum selesai. Selesaikan tes terlebih dahulu.",
@@ -291,7 +294,11 @@ class ResultService:
     async def get_personality_result(
         self, session_token: str, user: User
     ) -> dict:
-        session = self._get_validated_session(session_token, user)
+        # RIASEC gratis: hasil kepribadian tersedia begitu RIASEC selesai,
+        # tanpa menunggu Ikigai (yang berbayar) selesai.
+        session = self._get_validated_session(
+            session_token, user, allowed_statuses=RIASEC_DONE_STATUSES
+        )
 
         # === PERBAIKAN TEMUAN 12: Validasi test_goal — shared endpoint tapi hanya untuk tipe dikenal ===
         VALID_GOALS = {"RECOMMENDATION", "FIT_CHECK"}

@@ -7,7 +7,9 @@ from app.api.v1.features.career_profile.services.session_service import SessionS
 from app.api.v1.features.career_profile.schemas.session import (
     StartRecommendationRequest,
     StartFitCheckRequest,
-    StartSessionResponse
+    StartSessionResponse,
+    SessionStateResponse,
+    CancelSessionResponse,
 )
 from app.db.models.user import User
 
@@ -25,7 +27,7 @@ def start_recommendation(
     """
     Mulai tes Profil Karier — tujuan REKOMENDASI PROFESI.
     Alur lengkap: RIASEC → Ikigai → 2 rekomendasi profesi.
-    Biaya: 3 token dipotong di awal.
+    Biaya: RIASEC gratis; Ikigai dibuka dengan 3 token (lihat /ikigai/start).
     
     Dipanggil Flutter untuk semua persona, tapi umumnya PATHFINDER.
     """
@@ -66,3 +68,27 @@ def start_fit_check(
         uses_ikigai=False,
         target_profession_id=body.target_profession_id
     )
+
+
+@router.get("/session/{session_token}", response_model=SessionStateResponse)
+@limiter.limit("120/minute")
+def get_session_state(
+    request: Request,
+    session_token: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_active_membership)
+):
+    """State sesi milik user: dipakai Flutter untuk melanjutkan tes."""
+    return SessionService(db).get_session_state(current_user, session_token)
+
+
+@router.post("/session/{session_token}/cancel", response_model=CancelSessionResponse)
+@limiter.limit("60/minute")
+def cancel_session(
+    request: Request,
+    session_token: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_active_membership)
+):
+    """Batalkan tes RIASEC yang sedang berjalan (hanya status riasec_ongoing)."""
+    return SessionService(db).cancel_session(current_user, session_token)

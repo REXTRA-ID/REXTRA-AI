@@ -14,6 +14,8 @@ from typing import Dict, List, Tuple, Optional, Any, Set
 from itertools import permutations, combinations
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
+
+from app.api.v1.features.career_profile.utils.riasec_types import riasec_type_for
 from datetime import datetime
 
 from app.api.v1.features.career_profile.models.session import CareerProfileTestSession
@@ -637,12 +639,11 @@ class RIASECService:
         - Total < 120  → Severe Low (HTTP 422)
         - Total < 150  → Low Overall Interest (warning)
         
-        question_type di setiap response dikirim langsung oleh Flutter
-        berdasarkan data riasec_questions.json (tipe soal sudah diketahui Flutter).
+        Tipe soal diturunkan dari question_id; question_type kiriman klien diabaikan.
         """
         scores = {"R": 0, "I": 0, "A": 0, "S": 0, "E": 0, "C": 0}
         for r in responses:
-            scores[r.question_type] += r.answer_value
+            scores[riasec_type_for(r.question_id)] += r.answer_value
         return scores
 
     def _get_riasec_code(self, riasec_code: str) -> RIASECCode:
@@ -667,7 +668,7 @@ class RIASECService:
             "responses": [
                 {
                     "question_id": r.question_id,
-                    "question_type": r.question_type,
+                    "question_type": riasec_type_for(r.question_id),
                     "answer_value": r.answer_value,
                     "answered_at": r.answered_at.isoformat()
                 }

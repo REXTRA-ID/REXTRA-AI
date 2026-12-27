@@ -4,6 +4,10 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.sql import func
 from app.db.base import Base
 
+# Status sesi setelah Ikigai dibuka (3 token sudah dibayar).
+IKIGAI_UNLOCKED_STATUSES = ("ikigai_ongoing", "ikigai_completed", "completed")
+
+
 class CareerProfileTestSession(Base):
     __tablename__ = "careerprofile_test_sessions"
 
@@ -29,6 +33,7 @@ class CareerProfileTestSession(Base):
     riasec_completed_at = Column(TIMESTAMP(timezone=True), nullable=True)   # Diisi saat RIASEC selesai
     ikigai_completed_at = Column(TIMESTAMP(timezone=True), nullable=True)   # Diisi saat Ikigai selesai
     completed_at = Column(TIMESTAMP(timezone=True), nullable=True)          # Diisi saat seluruh tes selesai
+    ikigai_unlocked_at = Column(TIMESTAMP(timezone=True), nullable=True)    # Diisi saat token Ikigai dipotong
 
     # Versioning untuk keperluan audit
     algorithm_version = Column(String(20), nullable=True, default="1.0")

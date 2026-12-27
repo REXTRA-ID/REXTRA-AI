@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from typing import Dict, List, Any, Optional
 import time
 
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 from fastapi import HTTPException, status
@@ -43,6 +44,29 @@ from app.api.v1.features.career_profile.models.result import CareerRecommendatio
 from app.api.v1.features.career_profile.services.user_career_profile_service import UserCareerProfileService
 from app.api.v1.features.career_profile.models.riasec import RIASECResult
 from app.models.profession import Profession
+from app.api.v1.dependencies.token import IKIGAI_TOKEN_COST, charge_tokens
+from app.api.v1.features.career_profile.models.session import (
+    IKIGAI_UNLOCKED_STATUSES,
+    CareerProfileTestSession,
+)
+
+
+_IKIGAI_DIMENSIONS = (
+    "what_you_love", "what_you_are_good_at",
+    "what_the_world_needs", "what_you_can_be_paid_for",
+)
+_IKIGAI_CONTENT_KEYS = _IKIGAI_DIMENSIONS + tuple(f"{d}_option" for d in _IKIGAI_DIMENSIONS)
+
+
+def _require_ikigai_unlocked(session) -> None:
+    if session.status not in IKIGAI_UNLOCKED_STATUSES:
+        raise HTTPException(
+            status.HTTP_402_PAYMENT_REQUIRED,
+            detail={
+                "error": "ikigai_locked",
+                "message": "Buka Ikigai dulu untuk melanjutkan.",
+            },
+        )
 
 logger = structlog.get_logger()
 
@@ -55,6 +79,25 @@ IKIGAI_DIMENSIONS = [
 
 
 class IkigaiService:
+    def _require_candidates(self, session) -> None:
+        """Refuse to sell Ikigai when RIASEC found no profession to ask about."""
+        record = (
+            self.db.query(IkigaiCandidateProfession)
+            .filter(IkigaiCandidateProfession.test_session_id == session.id)
+            .first()
+        )
+        if not record or not (record.candidates_data or {}).get("candidates"):
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                {
+                    "error": "no_candidates",
+                    "message": (
+                        "Belum ada profesi yang cocok dengan hasil RIASEC-mu, "
+                        "jadi Ikigai belum bisa dibuka. Tokenmu tidak dipotong."
+                    ),
+                },
+            )
+
     def __init__(self, db: Session):
         self.db = db
         self.session_repo = SessionRepository(db)
@@ -91,13 +134,32 @@ class IkigaiService:
             )
 
         if session.status == "riasec_completed":
-            session.status = "ikigai_ongoing"
+            # Lock the session so a double tap or a retry pays only once.
+            # populate_existing: re-read the row under the lock instead of
+            # trusting the copy loaded before another request committed.
+            locked = (
+                self.db.query(CareerProfileTestSession)
+                .filter(CareerProfileTestSession.id == session.id)
+                .with_for_update()
+                .populate_existing()
+                .one()
+            )
+            if locked.status == "riasec_completed":
+                self._require_candidates(locked)
+                charge_tokens(
+                    self.db,
+                    user_id=user.id,
+                    amount=IKIGAI_TOKEN_COST,
+                    description="Buka Ikigai — Tes Profil Karier",
+                    metadata={"session_token": session_token, "feature": "IKIGAI"},
+                )
+                locked.status = "ikigai_ongoing"
+                locked.ikigai_unlocked_at = datetime.now(timezone.utc)
 
-            # === PERBAIKAN TEMUAN 1: INSERT placeholder IkigaiResponse dalam transaksi yang sama ===
-            # Menjamin setiap sesi ikigai_ongoing selalu punya baris di ikigai_responses.
-            # Kolom dimensi dibiarkan NULL — diisi bertahap via submit_dimension.
-            placeholder = IkigaiResponse(test_session_id=session.id)
-            self.db.add(placeholder)
+                # Every ikigai_ongoing session has an ikigai_responses row;
+                # dimensions are filled in by submit_dimension.
+                self.db.add(IkigaiResponse(test_session_id=locked.id))
+            # Commit the payment before the slow, failure-prone LLM call.
             self.db.commit()
 
         # Cek Redis cache
@@ -162,6 +224,7 @@ class IkigaiService:
                 "Hanya sesi RECOMMENDATION yang bisa mengakses konten Ikigai",
             )
 
+        _require_ikigai_unlocked(session)
         if session.status != "ikigai_ongoing":
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST,
@@ -263,11 +326,29 @@ class IkigaiService:
             if "profession_id" in item
         }
 
+        # A paid user must never get placeholder text: if the model left out a
+        # candidate or one of its fields, fail so the client can retry.
+        if not top_candidates or any(
+            not all(ai_map.get(c["profession_id"], {}).get(key) for key in _IKIGAI_CONTENT_KEYS)
+            for c in top_candidates
+        ):
+            logger.warning(
+                "ikigai_content_incomplete", session_id=session_id,
+                expected=len(top_candidates), received=len(ai_map),
+            )
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                {
+                    "error": "ikigai_content_unavailable",
+                    "message": "Konten Ikigai belum bisa dibuat. Coba lagi sebentar lagi.",
+                },
+            )
+
         result_candidates = []
         for c in top_candidates:
             pid = c["profession_id"]
             pc = prof_context_map.get(pid, {})
-            ai_data = ai_map.get(pid, {})
+            ai_data = ai_map[pid]
 
             result_candidates.append({
                 "profession_id": pid,
@@ -279,6 +360,14 @@ class IkigaiService:
                     "what_you_are_good_at": ai_data.get("what_you_are_good_at", "Deskripsi tidak tersedia."),
                     "what_the_world_needs": ai_data.get("what_the_world_needs", "Deskripsi tidak tersedia."),
                     "what_you_can_be_paid_for": ai_data.get("what_you_can_be_paid_for", "Deskripsi tidak tersedia."),
+                },
+                # One-sentence answer options shown in the Ikigai test.
+                "dimension_options": {
+                    dim: ai_data.get(f"{dim}_option", "Opsi tidak tersedia.")
+                    for dim in (
+                        "what_you_love", "what_you_are_good_at",
+                        "what_the_world_needs", "what_you_can_be_paid_for",
+                    )
                 },
             })
 
@@ -307,11 +396,8 @@ class IkigaiService:
         if not session or session.user_id != user.id:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Session not found")
 
-        if session.status != "ikigai_ongoing":
-            raise HTTPException(
-                status.HTTP_400_BAD_REQUEST,
-                "Sesi tidak bisa di-submit (bukan ikigai_ongoing)",
-            )
+        _require_ikigai_unlocked(session)
+        session = self._lock_open_session(session.id)
 
         ikigai_resp = (
             self.db.query(IkigaiResponse)
@@ -333,7 +419,14 @@ class IkigaiService:
         }
         field_name = dim_field_map[dimension_name]
         existing_value = getattr(ikigai_resp, field_name)
-        if existing_value is not None:
+        all_answered = all(
+            getattr(ikigai_resp, f) for f in dim_field_map.values()
+        )
+        if existing_value and all_answered:
+            # Every dimension is saved but the session is still open: the
+            # scoring failed last time. Retry it instead of stranding the user.
+            return await self._run_finalize(session, ikigai_resp)
+        if existing_value:  # {} = not answered yet (NOT NULL column default)
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST,
                 f"Dimensi '{dimension_name}' sudah dijawab sebelumnya dan tidak bisa diubah.",
@@ -390,22 +483,82 @@ class IkigaiService:
                 message=f"Dimensi '{dimension_name}' berhasil disimpan.",
             )
 
-        # Semua 4 dimensi selesai → trigger scoring pipeline
+        # Semua 4 dimensi selesai → trigger scoring pipeline. The commit above
+        # released the lock; take it again so a duplicate request cannot
+        # score the session a second time.
+        session = self._lock_open_session(session.id)
+        return await self._run_finalize(session, ikigai_resp)
+
+    def _lock_open_session(self, session_id: int) -> CareerProfileTestSession:
+        """Lock the session row, re-read it, and require ikigai_ongoing.
+
+        NOWAIT: the holder may be awaiting the LLM, and this DB session is
+        synchronous, so waiting here would block the event loop the holder
+        needs to finish. A busy session answers 409 at once instead.
+        """
         try:
-            result = await self._finalize_ikigai(session, ikigai_resp)
-            return result
+            session = (
+                self.db.query(CareerProfileTestSession)
+                .filter(CareerProfileTestSession.id == session_id)
+                .with_for_update(nowait=True)
+                .populate_existing()
+                .one()
+            )
+        except OperationalError as e:
+            self.db.rollback()
+            if getattr(e.orig, "pgcode", None) != "55P03":  # lock_not_available
+                raise
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                {
+                    "error": "ikigai_scoring_in_progress",
+                    "message": "Rekomendasimu sedang dihitung. Tunggu sebentar, lalu coba lagi.",
+                },
+            )
+        if session.status == "completed":
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                {
+                    "error": "session_already_completed",
+                    "message": "Tes Ikigai ini sudah selesai.",
+                },
+            )
+        if session.status != "ikigai_ongoing":
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                "Sesi tidak bisa di-submit (bukan ikigai_ongoing)",
+            )
+        return session
+
+    async def _run_finalize(self, session, ikigai_resp):
+        try:
+            return await self._finalize_ikigai(session, ikigai_resp)
         except HTTPException:
+            self.db.rollback()
             raise
         except Exception as e:
+            self.db.rollback()
             logger.error("ikigai_finalize_failed", error=str(e), session_id=session.id)
             raise HTTPException(
                 status.HTTP_500_INTERNAL_SERVER_ERROR,
-                f"Gagal menghitung skor final: {str(e)}",
+                "Gagal menghitung rekomendasimu. Kirim lagi jawaban terakhir untuk mencoba ulang.",
             )
 
     # --------------------------------------------------------------------------
     # PHASE 2 INTERNAL: SCORING PIPELINE
     # --------------------------------------------------------------------------
+
+    def _user_riasec_code(self, session) -> Optional[str]:
+        riasec_res = (
+            self.db.query(RIASECResult)
+            .filter(RIASECResult.test_session_id == session.id)
+            .first()
+        )
+        if not riasec_res:
+            return None
+        from app.api.v1.features.career_profile.models.riasec import RIASECCode
+        code_obj = self.db.query(RIASECCode).filter(RIASECCode.id == riasec_res.riasec_code_id).first()
+        return code_obj.riasec_code if code_obj else None
 
     async def _finalize_ikigai(self, session, ikigai_resp: IkigaiResponse):
         """
@@ -512,7 +665,7 @@ class IkigaiService:
 
         dim_raw_scores: Dict[str, list] = {}
         for dim, result in zip(dim_order, gemini_results):
-            if isinstance(result, Exception):
+            if isinstance(result, Exception) or not result:
                 logger.error(
                     "ikigai_scoring_dim_failed",
                     dimension=dim,
@@ -520,14 +673,20 @@ class IkigaiService:
                     session_id=session.id,
                 )
                 failed_dimensions.append(dim)
-                fallback_used = True
-                # Fallback: semua profesi r_raw = 0.5
-                dim_raw_scores[dim] = [
-                    {"profession_id": pc["profession_id"], "r_raw": 0.5}
-                    for pc in profession_contexts
-                ]
             else:
                 dim_raw_scores[dim] = result
+
+        if failed_dimensions:
+            # Never complete a session on invented scores. The answers are
+            # saved; resubmitting the last dimension retries the scoring.
+            raise HTTPException(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                {
+                    "error": "ikigai_scoring_unavailable",
+                    "message": "Rekomendasimu belum bisa dihitung. Coba lagi sebentar lagi.",
+                    "failed_dimensions": failed_dimensions,
+                },
+            )
 
         # Normalisasi min-max per dimensi
         dim_scored: Dict[str, list] = {}
@@ -694,10 +853,13 @@ class IkigaiService:
         tot_score_db = IkigaiTotalScores(
             test_session_id=session.id,
             scores_data=total_scores_jsonb,
-            top_profession_1_id=top_1_id,
-            top_profession_2_id=top_2_id,
+            top_profession1_id=top_1_id,
+            top_profession2_id=top_2_id,
         )
         self.db.add(tot_score_db)
+
+        # Kode RIASEC user (None bila hasil RIASEC tidak ada); dipakai profil & narasi.
+        user_riasec_code = self._user_riasec_code(session)
 
         # ------------------------------------------------------------------
         # STEP 9: Update status sesi & kenalidiri_history
@@ -721,15 +883,14 @@ class IkigaiService:
 
         # ── AUTO-SAVE user_career_profiles (tes RECOMMENDATION pertama) ──────
         try:
-            # Ambil ID dari hasil rekomendasi yang baru saja dibuat
-            _ucp_svc = UserCareerProfileService(self.db)
-            _ucp_svc.auto_save_if_first(
-                user_id=session.user_id,
-                session=session,
-                top_profession1_id=top_1_id,
-                top_profession2_id=top_2_id,
-                riasec_code=user_riasec_code,
-            )
+            with self.db.begin_nested():
+                UserCareerProfileService(self.db).auto_save_if_first(
+                    user_id=session.user_id,
+                    session=session,
+                    top_profession1_id=top_1_id,
+                    top_profession2_id=top_2_id,
+                    riasec_code=user_riasec_code,
+                )
         except Exception as _ucp_err:
             logger.warning("user_career_profile_auto_save_failed", error=str(_ucp_err))
 
@@ -751,7 +912,7 @@ class IkigaiService:
         # ------------------------------------------------------------------
         # Definisikan top_2_scores di luar try agar fallback bisa akses
         top_2_scores = total_scores[:2]
-        user_riasec_code = "Unknown"
+        narrative_code = user_riasec_code or "Unknown"
 
         # INSERT minimal dulu — pastikan row ada meski narrative gagal
         try:
@@ -789,19 +950,6 @@ class IkigaiService:
                 for dim in IKIGAI_DIMENSIONS
             }
 
-            riasec_res = (
-                self.db.query(RIASECResult)
-                .filter(RIASECResult.test_session_id == session.id)
-                .first()
-            )
-            # FIX: riasec_code kolom tidak ada di DB, ambil dari riasec_codes table via FK
-            if riasec_res:
-                from app.api.v1.features.career_profile.models.riasec import RIASECCode
-                code_obj = self.db.query(RIASECCode).filter(RIASECCode.id == riasec_res.riasec_code_id).first()
-                user_riasec_code = code_obj.riasec_code if code_obj else "Unknown"
-            else:
-                user_riasec_code = "Unknown"
-
             # Generate narrative (best-effort, boleh gagal)
             narrative_data = {}
             try:
@@ -810,7 +958,7 @@ class IkigaiService:
                     ikigai_responses=ikigai_responses_text,
                     top_2_professions=top_2_scores,
                     profession_details=profession_details,
-                    user_riasec_code=user_riasec_code,
+                    user_riasec_code=narrative_code,
                 )
             except Exception as narr_err:
                 logger.warning("narrative_generation_skipped", error=str(narr_err), session_id=session.id)
@@ -827,7 +975,7 @@ class IkigaiService:
                     "match_percentage": round(p["total_score"], 2),
                     "match_reasoning": reasoning,
                     "riasec_alignment": {
-                        "user_code": user_riasec_code,
+                        "user_code": narrative_code,
                         "profession_code": pc.get("riasec_code", "-"),
                         "congruence_score": p.get("congruence_score", 0),
                     },
@@ -846,7 +994,7 @@ class IkigaiService:
                 "ikigai_profile_summary": narrative_data.get("ikigai_profile_summary", {}),
                 "recommended_professions": recommended_professions,
                 "generation_context": {
-                    "user_riasec_code": user_riasec_code,
+                    "user_riasec_code": narrative_code,
                     "total_candidates_evaluated": len(total_scores),
                     "top_2_selection_method": "total_score_ranking",
                     "generation_timestamp": calculated_at,
@@ -890,6 +1038,7 @@ class IkigaiService:
                 session_id=session.id,
             )
             # Fallback: simpan data minimal agar result endpoint tidak 404
+            self.db.rollback()
             try:
                 fallback_data = {
                     "ikigai_profile_summary": {},
@@ -900,14 +1049,20 @@ class IkigaiService:
                          "match_reasoning": "", "riasec_alignment": {}}
                         for i, p in enumerate(top_2_scores)
                     ],
-                    "generation_context": {"user_riasec_code": user_riasec_code},
+                    "generation_context": {"user_riasec_code": narrative_code},
                     "points_awarded": None,
                 }
-                fallback_rec = CareerRecommendation(
-                    test_session_id=session.id,
-                    recommendations_data=fallback_data,
-                )
-                self.db.add(fallback_rec)
+                _fb_ids = [p["profession_id"] for p in top_2_scores]
+                rec_row = self.db.query(CareerRecommendation).filter(
+                    CareerRecommendation.test_session_id == session.id
+                ).first()
+                if rec_row is None:
+                    rec_row = CareerRecommendation(test_session_id=session.id)
+                    self.db.add(rec_row)
+                rec_row.recommendations_data = fallback_data
+                rec_row.top_profession1_id = _fb_ids[0] if len(_fb_ids) > 0 else None
+                rec_row.top_profession2_id = _fb_ids[1] if len(_fb_ids) > 1 else None
+                flag_modified(rec_row, "recommendations_data")
                 self.db.commit()
                 logger.info("recommendation_fallback_saved", session_id=session.id)
             except Exception as fb_err:
@@ -931,19 +1086,6 @@ class IkigaiService:
             )
             for p in total_scores
         ]
-
-        # ── AUTO-SAVE user_career_profiles (AKHIR SESI) ──────
-        try:
-            _ucp_svc = UserCareerProfileService(self.db)
-            _ucp_svc.auto_save_if_first(
-                user_id=session.user_id,
-                session=session,
-                top_profession1_id=top_1_id,
-                top_profession2_id=top_2_id,
-                riasec_code=user_riasec_code,
-            )
-        except Exception as _ucp_err:
-            logger.warning("user_career_profile_auto_save_failed", error=str(_ucp_err))
 
         return IkigaiCompletionResponse(
             session_token=session.session_token,

@@ -12,3 +12,4 @@ slowapi
 pyyaml
 prometheus-client
 celery
+PyJWT>=2.8

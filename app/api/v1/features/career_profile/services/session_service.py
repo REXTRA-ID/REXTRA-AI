@@ -4,7 +4,6 @@ SessionService — Manajemen sesi tes Career Profile.
 
 Perubahan dari versi sebelumnya:
 - Poin 9: Tambah _check_no_active_session() — retake protection
-          Dipanggil SEBELUM pemotongan token agar token tidak hilang sia-sia.
           Raise 409 Conflict jika ada sesi riasec_ongoing / ikigai_ongoing yang belum selesai.
 """
 import uuid
@@ -14,10 +13,13 @@ from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 
 from app.db.models.user import User
-from app.api.v1.features.career_profile.models.session import CareerProfileTestSession
+from app.api.v1.features.career_profile.models.session import (
+    IKIGAI_UNLOCKED_STATUSES,
+    CareerProfileTestSession,
+)
 from app.api.v1.features.career_profile.models.riasec import RIASECQuestionSet
+from app.api.v1.features.career_profile.models.ikigai import IkigaiResponse
 from app.db.models.kenalidiri_history import KenaliDiriHistory
-from app.api.v1.dependencies.token import check_and_deduct_token
 
 # ID kategori "Tes Profil Karier" di tabel kenalidiri_categories
 # category_code = CAREER_PROFILE, id = 3 (sesuai seed data)
@@ -37,8 +39,7 @@ class SessionService:
         Cegah user membuat sesi baru jika sudah ada sesi riasec_ongoing atau
         ikigai_ongoing yang belum selesai.
 
-        Dipanggil SEBELUM pemotongan token agar token tidak hilang sia-sia
-        jika user punya sesi aktif yang terlupakan.
+        Sesi berstatus cancelled tidak dihitung aktif.
 
         Raises:
             HTTPException 409 Conflict — berisi session_token sesi aktif
@@ -60,12 +61,12 @@ class SessionService:
                 detail={
                     "error": "active_session_exists",
                     "message": (
-                        f"Kamu masih punya sesi tes yang belum selesai "
-                        f"(status: {active_session.status}). "
-                        "Selesaikan atau batalkan sesi tersebut sebelum memulai sesi baru."
+                        "Kamu masih punya tes yang belum selesai. "
+                        "Lanjutkan tes itu atau batalkan dulu."
                     ),
                     "active_session_token": active_session.session_token,
                     "active_session_status": active_session.status,
+                    "active_session_test_goal": active_session.test_goal,
                     "active_session_started_at": active_session.started_at.isoformat(),
                 },
             )
@@ -85,7 +86,7 @@ class SessionService:
         """
         Setup lengkap sesi tes baru dalam satu transaksi:
         0. Poin 9: Cek retake protection SEBELUM potong token
-        1. Potong token (hanya RECOMMENDATION)
+        1. (Tidak ada potongan token: RIASEC gratis, Ikigai dibayar saat dibuka)
         2. INSERT careerprofile_test_sessions
         3. INSERT kenalidiri_history (dengan category_id = 3)
         4. Generate & INSERT riasec_question_sets
@@ -98,14 +99,7 @@ class SessionService:
             # === STEP 0 (Poin 9): Retake protection SEBELUM potong token ===
             self._check_no_active_session(user.id)
 
-            # === STEP 1: Token check (hanya RECOMMENDATION) ===
-            if test_goal == "RECOMMENDATION":
-                check_and_deduct_token(
-                    user=user,
-                    db=self.db,
-                    amount=3,
-                    description="Pemakaian Tes Profil Karier — Rekomendasi Profesi",
-                )
+            # RIASEC is free; Ikigai is charged when it is unlocked (IkigaiService).
 
             # === STEP 2: INSERT careerprofile_test_sessions ===
             session_token = str(uuid.uuid4())
@@ -207,6 +201,79 @@ class SessionService:
 
         random.shuffle(all_questions)
         return all_questions
+
+    def _get_owned_session(self, user: User, session_token: str) -> CareerProfileTestSession:
+        session = (
+            self.db.query(CareerProfileTestSession)
+            .filter(
+                CareerProfileTestSession.session_token == session_token,
+                CareerProfileTestSession.user_id == user.id,
+            )
+            .first()
+        )
+        if not session:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Sesi tidak ditemukan atau bukan milik user ini",
+            )
+        return session
+
+    def get_session_state(self, user: User, session_token: str) -> dict:
+        """State sesi untuk melanjutkan tes: urutan soal sama dengan saat start."""
+        session = self._get_owned_session(user, session_token)
+        question_set = (
+            self.db.query(RIASECQuestionSet)
+            .filter(RIASECQuestionSet.test_session_id == session.id)
+            .first()
+        )
+        return {
+            "session_token": session.session_token,
+            "test_goal": session.test_goal,
+            "status": session.status,
+            "question_ids": list(question_set.question_ids) if question_set else [],
+            "target_profession_id": session.target_profession_id,
+            "ikigai_unlocked": session.status in IKIGAI_UNLOCKED_STATUSES,
+            "ikigai_dimensions_completed": self._answered_dimensions(session.id),
+        }
+
+    def _answered_dimensions(self, session_id: int) -> list:
+        """Ikigai dimensions already answered, in test order ({} = not yet)."""
+        resp = (
+            self.db.query(IkigaiResponse)
+            .filter(IkigaiResponse.test_session_id == session_id)
+            .first()
+        )
+        if not resp:
+            return []
+        columns = [
+            ("what_you_love", resp.dimension_1_love),
+            ("what_you_are_good_at", resp.dimension_2_good_at),
+            ("what_the_world_needs", resp.dimension_3_world_needs),
+            ("what_you_can_be_paid_for", resp.dimension_4_paid_for),
+        ]
+        return [name for name, value in columns if value]
+
+    def cancel_session(self, user: User, session_token: str) -> dict:
+        """Batalkan tes RIASEC yang sedang berjalan; riwayatnya jadi 'abandoned'."""
+        session = self._get_owned_session(user, session_token)
+        if session.status != "riasec_ongoing":
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Hanya tes RIASEC yang sedang berjalan yang bisa dibatalkan.",
+            )
+        session.status = "cancelled"
+        history = (
+            self.db.query(KenaliDiriHistory)
+            .filter(
+                KenaliDiriHistory.detail_session_id == session.id,
+                KenaliDiriHistory.test_category_id == CAREER_PROFILE_CATEGORY_ID,
+            )
+            .first()
+        )
+        if history:
+            history.status = "abandoned"
+        self.db.commit()
+        return {"session_token": session.session_token, "status": "cancelled"}
 
     def get_session_by_token(self, session_token: str) -> CareerProfileTestSession:
         session = (

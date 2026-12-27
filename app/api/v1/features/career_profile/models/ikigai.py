@@ -19,7 +19,8 @@ class IkigaiCandidateProfession(Base):
     candidates_data = Column(JSONB, nullable=False)
     total_candidates = Column(Integer, default=0)
     generation_strategy = Column(String(50), nullable=True)
-    created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
+    # Go names this column generated_at.
+    created_at = Column("generated_at", TIMESTAMP(timezone=True), server_default=func.now())
 
 class IkigaiResponse(Base):
     """
@@ -45,11 +46,12 @@ class IkigaiResponse(Base):
     #   "reasoning_text": str,
     #   "answered_at": "ISO8601"
     # }
-    # NULL saat baru di-INSERT, diisi via UPDATE per dimensi
-    dimension_1_love        = Column(JSONB, nullable=True, name="dimension1_love")
-    dimension_2_good_at     = Column(JSONB, nullable=True, name="dimension2_good_at")
-    dimension_3_world_needs = Column(JSONB, nullable=True, name="dimension3_world_needs")
-    dimension_4_paid_for    = Column(JSONB, nullable=True, name="dimension4_paid_for")
+    # {} saat baru di-INSERT (kolom NOT NULL di tabel Go), diisi via UPDATE per dimensi.
+    # Kosong ({}) dibaca sebagai "belum dijawab".
+    dimension_1_love        = Column(JSONB, nullable=False, default=dict, name="dimension1_love")
+    dimension_2_good_at     = Column(JSONB, nullable=False, default=dict, name="dimension2_good_at")
+    dimension_3_world_needs = Column(JSONB, nullable=False, default=dict, name="dimension3_world_needs")
+    dimension_4_paid_for    = Column(JSONB, nullable=False, default=dict, name="dimension4_paid_for")
 
     completed    = Column(Boolean, nullable=False, default=False)
     created_at   = Column(TIMESTAMP(timezone=True), server_default=func.now())
@@ -102,7 +104,8 @@ class IkigaiTotalScores(Base):
     scores_data = Column(JSONB, nullable=False)
     top_profession1_id = Column(BigInteger, nullable=True, name="top_profession1_id")
     top_profession2_id = Column(BigInteger, nullable=True, name="top_profession2_id")
-    calculated_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
+    # Go names this column created_at.
+    calculated_at = Column("created_at", TIMESTAMP(timezone=True), server_default=func.now())
 
     __table_args__ = (
         CheckConstraint(

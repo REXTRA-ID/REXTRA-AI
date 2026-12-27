@@ -1,5 +1,5 @@
 from pydantic import BaseModel, field_validator
-from typing import List
+from typing import List, Optional
 
 
 class StartRecommendationRequest(BaseModel):
@@ -58,3 +58,19 @@ class StartSessionResponse(BaseModel):
     question_ids: List[int]  # Urutan 72 ID soal — Flutter harus tampilkan sesuai urutan ini
     total_questions: int     # Selalu 72
     message: str
+
+
+class SessionStateResponse(BaseModel):
+    """State sesi untuk melanjutkan tes yang belum selesai."""
+    session_token: str
+    test_goal: str
+    status: str
+    question_ids: List[int]
+    target_profession_id: Optional[int] = None
+    ikigai_unlocked: bool
+    ikigai_dimensions_completed: List[str] = []
+
+
+class CancelSessionResponse(BaseModel):
+    session_token: str
+    status: str  # "cancelled"

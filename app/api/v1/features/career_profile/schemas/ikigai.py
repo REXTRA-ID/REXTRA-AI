@@ -297,6 +297,8 @@ class CandidateWithContent(BaseModel):
     display_order: int
     congruence_score: float
     dimension_content: DimensionContent
+    # None only for content cached before options were returned.
+    dimension_options: Optional[DimensionContent] = None
 
 
 class CandidateSummary(BaseModel):

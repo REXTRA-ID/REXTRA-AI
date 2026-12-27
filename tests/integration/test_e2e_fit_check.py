@@ -1,6 +1,7 @@
 import pytest
 from httpx import AsyncClient, ASGITransport
 from app.main import app
+from tests.auth_helper import bearer_headers
 from datetime import datetime, timezone
 
 @pytest.mark.asyncio
@@ -8,7 +9,7 @@ async def test_full_fit_check_flow():
     """Test the complete END-TO-END Fit Check Flow"""
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test", timeout=30.0) as client:
         user_id = 'ef9cf8e8-46b1-4e91-89d0-40f6c824319e'
-        headers = {"x-user-id": user_id}
+        headers = bearer_headers(user_id)
         
         response = await client.post("/api/v1/career-profile/fit-check/start", json={
             "persona_type": 'STUDENT',
