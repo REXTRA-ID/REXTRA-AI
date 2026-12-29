@@ -140,3 +140,44 @@ def test_a_skill_label_is_only_the_name(monkeypatch, label, want):
 def test_other_labels_are_kept(monkeypatch):
     res, _ = _post(monkeypatch, _reply(_req("Mampu bekerja dalam tim", "Mampu bekerja dalam tim", "other")))
     assert _requirements(res)[0]["label"] == "Mampu bekerja dalam tim"
+
+
+# Alternatives the model lists one by one (Claude does this despite the prompt):
+# a user who knows Figma must not be told that Sketch is missing.
+@pytest.mark.parametrize("ad, names, want", [
+    ("Mahir menggunakan Figma atau Sketch", ["Figma", "Sketch"], [["Figma", "Sketch"]]),
+    ("Bisa Tableau, Power BI, atau Looker Studio", ["Tableau", "Power BI", "Looker Studio"],
+     [["Tableau", "Power BI", "Looker Studio"]]),
+    ("Experience with AWS or GCP", ["AWS", "GCP"], [["AWS", "GCP"]]),
+    ("Menguasai Excel dan/atau Google Sheets", ["Excel", "Google Sheets"], [["Excel", "Google Sheets"]]),
+    ("Menguasai Excel dan SQL", ["Excel", "SQL"], [["Excel"], ["SQL"]]),
+    ("Menguasai Excel, SQL, dan Python", ["Excel", "SQL", "Python"], [["Excel"], ["SQL"], ["Python"]]),
+    ("Menguasai Excel dan Figma atau Sketch", ["Excel", "Figma", "Sketch"], [["Excel"], ["Figma", "Sketch"]]),
+    ("Mahir Figma atau Sketch, dan Canva", ["Figma", "Sketch", "Canva"], [["Figma", "Sketch"], ["Canva"]]),
+    ("Paham HTML/CSS", ["HTML", "CSS"], [["HTML"], ["CSS"]]),
+])
+def test_alternatives_are_one_requirement(monkeypatch, ad, names, want):
+    text = f"Lowongan contoh. Kualifikasi pelamar yang kami cari untuk posisi ini, dibaca sampai selesai ya. {ad}."
+    res, _ = _post(monkeypatch, _reply(*[_req(ad, n, "tool", terms=[n]) for n in names]), text=text)
+    assert [r["terms"] for r in _requirements(res)] == want
+
+
+def test_joined_alternatives_read_like_the_ad(monkeypatch):
+    res, _ = _post(monkeypatch, _reply(
+        _req("Menguasai Figma", "Figma", terms=["Figma", "Figma Design"]), _req("Sketch", "Sketch", terms=["Sketch"])))
+    assert _requirements(res) == [_req(terms=("Figma", "Sketch", "Figma Design"))]
+
+
+# The ad often writes a skill in another form than a CV does.
+@pytest.mark.parametrize("quote, label, kind", [
+    ("write unit tests", "Unit testing", "skill"),
+    ("paham insight ig", "Instagram Insights", "skill"),
+    ("kelola fb dan ig", "Instagram", "skill"),
+    ("write unit tests", "Load testing", "other"),
+    ("paham insight ig", "Instagram Ads", "other"),
+    ("riset market lokal", "Marketing", "other"),
+])
+def test_a_skill_may_be_written_in_another_form(monkeypatch, quote, label, kind):
+    text = f"Lowongan contoh. Kualifikasi pelamar yang kami cari untuk posisi ini, dibaca sampai selesai ya: {quote}."
+    res, _ = _post(monkeypatch, _reply(_req(quote, label, "skill", terms=[label])), text=text)
+    assert _requirements(res)[0]["kind"] == kind
