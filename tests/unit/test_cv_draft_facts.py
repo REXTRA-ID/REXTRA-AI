@@ -131,3 +131,32 @@ def test_summary_left_with_one_sentence_is_dropped_with_a_question():
     assert out.summary == ""
     q = [q for q in out.questions if q.id == "summary"]
     assert len(q) == 1 and "tidak dipakai" in q[0].question
+
+
+def test_a_result_with_a_number_outlives_the_cap():
+    # Two facts written, three bullets back: the rank came last and was cut.
+    contest = {**SENTIMEN, "activities": "Menganalisis data transportasi publik dan menyusun rekomendasi kebijakan.",
+               "outcomes": "Juara 2 dari 85 tim."}
+    out = check_draft(_req(activities=[contest]), _draft(bullets=[
+        "Menganalisis data transportasi publik", "Menyusun rekomendasi kebijakan", "Meraih juara 2 dari 85 tim"]), {})
+    assert out.items[0].bullets == ["Menganalisis data transportasi publik", "Meraih juara 2 dari 85 tim"]
+
+
+def test_english_drafts_write_thousands_the_english_way():
+    shop = {**SENTIMEN, "activities": "Membersihkan 12.000 baris data; omzet Rp1.250.000; IPK 3.612.", "outcomes": ""}
+    bullets = ["Cleaned 12.000 rows of data", "Raised Rp1.250.000 in sales", "Kept a load of 1.5 hours"]
+    source = {**shop, "outcomes": "1.5 jam per minggu"}
+    out = check_draft(_req(language="en", activities=[source]), _draft(
+        summary="Student who cleaned 12.000 rows. Aims to work with data.", bullets=bullets), {})
+    assert out.items[0].bullets == [
+        "Cleaned 12,000 rows of data", "Raised Rp1,250,000 in sales", "Kept a load of 1.5 hours"]
+    assert out.summary.startswith("Student who cleaned 12,000 rows.")
+    out = check_draft(_req(activities=[source]), _draft(bullets=["Membersihkan 12.000 baris data"]), {})
+    assert out.items[0].bullets == ["Membersihkan 12.000 baris data"]
+
+
+def test_prompt_rules_for_the_wording():
+    text = build_messages(_req(language="en"))[0]["content"]
+    for rule in ('no "you"', "Never split", "Translate", "never a comment about the user's evidence"):
+        assert rule in text, rule
+    assert "Translate" not in build_messages(_req())[0]["content"]

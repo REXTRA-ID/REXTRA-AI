@@ -36,13 +36,20 @@ Rules:
 - Write "summary" and every bullet in {language}. Write every "question" in Indonesian.
 - One item per activity id from the input, same ids, no new ids.
 - 1 to 3 bullets per activity: one bullet per fact the user wrote. Fewer bullets are better than a bullet that adds anything. Each bullet starts with an active past-tense verb, says the action, and the result and the method or tool when the user wrote them, and has at most 25 words. No first person, no name.
+- Never split one sentence of the user into two bullets. Never leave out a result: a rank, a grade, a finalist place, or a number of users or participants.
+- The person did what the verb says. When the text says what happened to the work, join it to the work: "Membuat aplikasi kasir Android yang dipakai 5 warung" / "Built an Android cashier app used by 5 food stalls". Not "Membuat aplikasi yang digunakan ..." as a second bullet, not "App used by ...", and not a verb for something the user did not do, such as "Reported that ...".
+- Write natural, professional CV language, as an experienced recruiter would edit it. Do not translate or copy a stiff sentence word by word.
 - Do not add qualities, purposes, techniques, or effects the user did not write: no "real-time", "automated", "efficient", "strategic", "comprehensive", "successfully", no method names, no "to support ..." or "to understand ..." unless the text says so.
 - Numbers: use a number only if it appears in THAT activity's own text. Never estimate, round up, or add "+". Write numbers as digits.
 - If an activity has no measurable result, do not invent one: write the bullets without numbers and add a question asking for the result (for example the number of participants or users).
 - Do not add skills, tools, employers, titles, or achievements the user did not write.
 - "relevant" is true when the activity shows skills useful for the target position.
-- "summary": 2 to 4 sentences: the target position, the study program and level, the 1 or 2 strongest pieces of evidence from the activities, and the career direction. Use id "summary" for a question about the summary.
+- "summary": 2 to 4 sentences: the target position, the study program and level, the 1 or 2 strongest pieces of evidence from the activities, and the career direction. It is the text at the top of the CV: write it as phrases without a subject (no "I", no "you", no "saya", no "Anda"), and never a comment about the user's evidence or data (not "Bukti terkuat ...", not "strongest evidence", not "Arah karier ..."). Use id "summary" for a question about the summary.
 - Education "ongoing": true means the user is still studying. Call them a student ("mahasiswa" / "student"), never "lulusan", "alumni", "fresh graduate", or "graduate". You may say when they expect to graduate (the "graduation" month). Only call the user a graduate when "ongoing" is false.
+"""
+
+ENGLISH_RULES = """- The user's data is Indonesian. Translate all of it, also study programs, degrees, and common words: "S1 Teknik Informatika" is "Bachelor's degree in Informatics" (or "Informatics undergraduate" for a student), "himpunan" is "student association". Keep only the names of companies, organizations, events, and tools.
+- Write numbers the English way: "1.500 pelanggan" is "1,500 customers", "3,5 jam" is "3.5 hours".
 """
 
 
@@ -79,7 +86,8 @@ def build_messages(req: CVDraftRequest) -> list[dict]:
         "activities": [a.model_dump() for a in req.activities],
     }
     return [
-        {"role": "system", "content": SYSTEM_PROMPT.replace("{language}", language)},
+        {"role": "system", "content": SYSTEM_PROMPT.replace("{language}", language)
+         + (ENGLISH_RULES if req.language == "en" else "")},
         {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
     ]
 
@@ -108,6 +116,23 @@ def _parse(content: str) -> dict:
     return parse_object(content, "items")
 
 
+def _within_cap(bullets: list[str], cap: int) -> list[str]:
+    """At most `cap` bullets, in order; those without a number go first, from the end."""
+    extra = len(bullets) - cap
+    for i in range(len(bullets) - 1, -1, -1):
+        if extra > 0 and not re.search(r"\d", bullets[i]):
+            bullets, extra = bullets[:i] + bullets[i + 1:], extra - 1
+    return bullets[:cap]
+
+
+# "12.000" in the user's Indonesian text; in English that reads as twelve.
+_THOUSANDS = re.compile(r"(?<![\d.,])[1-9]\d{0,2}(?:\.\d{3})+(?![.,]?\d)")
+
+
+def _english_numbers(text: str, source: str) -> str:
+    return _THOUSANDS.sub(lambda m: m[0].replace(".", ",") if m[0] in source else m[0], text)
+
+
 def check_draft(req: CVDraftRequest, parsed: dict, usage: dict) -> CVDraftResponse:
     by_id = {a.id: a for a in req.activities}
     seen: dict[str, CVDraftItem] = {}
@@ -124,10 +149,10 @@ def check_draft(req: CVDraftRequest, parsed: dict, usage: dict) -> CVDraftRespon
             if unsupported_numbers(text, source):
                 rejected += 1
                 continue
-            bullets.append(text)
+            bullets.append(_english_numbers(text, source) if req.language == "en" else text)
         # One bullet per written fact; extra bullets are padding.
         cap = min(MAX_BULLETS, max(1, _facts(by_id[raw["id"]])))
-        seen[raw["id"]] = CVDraftItem(id=raw["id"], relevant=raw.get("relevant") is True, bullets=bullets[:cap])
+        seen[raw["id"]] = CVDraftItem(id=raw["id"], relevant=raw.get("relevant") is True, bullets=_within_cap(bullets, cap))
     items = [seen.get(a.id) or CVDraftItem(id=a.id, relevant=False, bullets=[]) for a in req.activities]
 
     all_source = " ".join(
@@ -136,6 +161,8 @@ def check_draft(req: CVDraftRequest, parsed: dict, usage: dict) -> CVDraftRespon
         + [_activity_source(a) for a in req.activities]
     )
     summary = clean_text(parsed.get("summary"), 1200) or ""
+    if req.language == "en":
+        summary = _english_numbers(summary, all_source)
     # Remove only the sentences with an invented number or a graduate claim
     # for a current student; keep the rest if it still reads as a summary.
     studying = still_studying(req.education)
