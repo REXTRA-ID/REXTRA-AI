@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 MONTH = r"^\d{4}-(0[1-9]|1[0-2])$"
 
@@ -65,4 +65,40 @@ class CVDraftResponse(BaseModel):
     questions: list[CVQuestion]
     # Bullets removed because they used a number the user never wrote.
     rejected_bullets: int
+    usage: dict
+
+
+class CVScoreItemIn(BaseModel):
+    id: str = Field(min_length=1, max_length=64)
+    section: str = Field(default="", max_length=30)
+    title: str = Field(default="", max_length=150)
+    name: str = Field(default="", max_length=200)
+    organization: str = Field(default="", max_length=150)
+    original: str = Field(default="", max_length=6100)
+    bullets: list[str] = Field(default_factory=list, max_length=6)
+
+
+class CVScoreRequest(BaseModel):
+    language: Literal["id", "en"]
+    target_position: str = Field(min_length=1, max_length=150)
+    education: list[CVEducationIn] = Field(default_factory=list, max_length=5)
+    summary: str = Field(default="", max_length=1200)
+    items: list[CVScoreItemIn] = Field(default_factory=list, max_length=40)
+
+    @model_validator(mode="after")
+    def _something_to_review(self) -> "CVScoreRequest":
+        if not self.summary.strip() and not any(i.bullets for i in self.items):
+            raise ValueError("nothing to review")
+        return self
+
+
+class CVFinding(BaseModel):
+    id: str  # an item id, or "summary"
+    before: str  # the exact text the finding is about
+    issue: str
+    suggestion: str  # empty when there is no safe rewrite
+
+
+class CVScoreResponse(BaseModel):
+    findings: list[CVFinding]
     usage: dict

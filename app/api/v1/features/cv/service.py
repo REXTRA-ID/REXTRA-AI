@@ -14,6 +14,7 @@ from app.api.v1.features.cv.schemas import (
     CVDraftItem,
     CVDraftRequest,
     CVDraftResponse,
+    CVEducationIn,
     CVQuestion,
 )
 
@@ -61,8 +62,8 @@ def _facts(a: CVActivityIn) -> int:
     return sum(1 for p in parts if re.search(r"\w", p))
 
 
-def _still_studying(req: CVDraftRequest) -> bool:
-    known = [e.ongoing for e in req.education if e.ongoing is not None]
+def still_studying(education: list[CVEducationIn]) -> bool:
+    known = [e.ongoing for e in education if e.ongoing is not None]
     return bool(known) and all(known)
 
 
@@ -83,7 +84,7 @@ def build_messages(req: CVDraftRequest) -> list[dict]:
     ]
 
 
-def _clean_text(value: object, limit: int) -> str | None:
+def clean_text(value: object, limit: int) -> str | None:
     if not isinstance(value, str):
         return None
     text = re.sub(r"\s+", " ", value).strip().lstrip("-•*·– ").strip()
@@ -92,15 +93,19 @@ def _clean_text(value: object, limit: int) -> str | None:
     return text
 
 
-def _parse(content: str) -> dict:
+def parse_object(content: str, list_key: str) -> dict:
     text = content.strip()
     fenced = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", text)
     if fenced:
         text = fenced.group(1)
     parsed = json.loads(text)
-    if not isinstance(parsed, dict) or not isinstance(parsed.get("items"), list):
-        raise ValueError("missing items")
+    if not isinstance(parsed, dict) or not isinstance(parsed.get(list_key), list):
+        raise ValueError(f"missing {list_key}")
     return parsed
+
+
+def _parse(content: str) -> dict:
+    return parse_object(content, "items")
 
 
 def check_draft(req: CVDraftRequest, parsed: dict, usage: dict) -> CVDraftResponse:
@@ -113,7 +118,7 @@ def check_draft(req: CVDraftRequest, parsed: dict, usage: dict) -> CVDraftRespon
         source = _activity_source(by_id[raw["id"]])
         bullets: list[str] = []
         for b in raw.get("bullets") or []:
-            text = _clean_text(b, MAX_BULLET_CHARS)
+            text = clean_text(b, MAX_BULLET_CHARS)
             if text is None:
                 continue
             if unsupported_numbers(text, source):
@@ -130,10 +135,10 @@ def check_draft(req: CVDraftRequest, parsed: dict, usage: dict) -> CVDraftRespon
         + [f"{e.level} {e.program} {e.graduation}" for e in req.education]
         + [_activity_source(a) for a in req.activities]
     )
-    summary = _clean_text(parsed.get("summary"), 1200) or ""
+    summary = clean_text(parsed.get("summary"), 1200) or ""
     # Remove only the sentences with an invented number or a graduate claim
     # for a current student; keep the rest if it still reads as a summary.
-    studying = _still_studying(req)
+    studying = still_studying(req.education)
     sentences = [x for x in SENTENCE_END.split(summary) if x.strip()]
     kept = [x for x in sentences
             if not unsupported_numbers(x, all_source) and not (studying and GRADUATE_WORDS.search(x))]
@@ -146,7 +151,7 @@ def check_draft(req: CVDraftRequest, parsed: dict, usage: dict) -> CVDraftRespon
     for q in parsed.get("questions") or []:
         if not isinstance(q, dict) or (q.get("id") not in by_id and q.get("id") != "summary"):
             continue
-        text = _clean_text(q.get("question"), MAX_BULLET_CHARS)
+        text = clean_text(q.get("question"), MAX_BULLET_CHARS)
         if text:
             questions.append(CVQuestion(id=q["id"], question=text))
     if summary_dropped:
@@ -167,8 +172,10 @@ def _unavailable() -> HTTPException:
     )
 
 
-async def draft_cv(req: CVDraftRequest, llm: LLM, clock: Callable[[], float] = time.monotonic) -> CVDraftResponse:
-    messages = build_messages(req)
+async def ask_json(
+    messages: list[dict], llm: LLM, parse: Callable[[str], dict], event: str, clock: Callable[[], float],
+) -> tuple[dict, dict] | None:
+    """The model's parsed answer and usage, or None after two failed attempts."""
     deadline = clock() + TOTAL_BUDGET_SECONDS
     for attempt in (1, 2):
         remaining = deadline - clock()
@@ -180,14 +187,20 @@ async def draft_cv(req: CVDraftRequest, llm: LLM, clock: Callable[[], float] = t
         except LLMError:
             continue
         logger.info(
-            "cv_draft_llm_call", attempt=attempt, finish_reason=result.finish_reason,
-            seconds=round(clock() - started, 1), activities=len(req.activities), usage=result.usage,
+            event, attempt=attempt, finish_reason=result.finish_reason,
+            seconds=round(clock() - started, 1), usage=result.usage,
         )
         if result.finish_reason == "length":
             continue
         try:
-            parsed = _parse(result.content)
+            return parse(result.content), result.usage
         except (ValueError, json.JSONDecodeError):
             continue
-        return check_draft(req, parsed, result.usage)
-    raise _unavailable()
+    return None
+
+
+async def draft_cv(req: CVDraftRequest, llm: LLM, clock: Callable[[], float] = time.monotonic) -> CVDraftResponse:
+    answer = await ask_json(build_messages(req), llm, _parse, "cv_draft_llm_call", clock)
+    if answer is None:
+        raise _unavailable()
+    return check_draft(req, *answer)
