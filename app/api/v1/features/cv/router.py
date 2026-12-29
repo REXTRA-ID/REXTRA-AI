@@ -1,0 +1,24 @@
+import hmac
+
+from fastapi import APIRouter, Depends, Header, HTTPException, status
+
+from app.api.v1.features.cv.llm import LLM, get_llm
+from app.api.v1.features.cv.schemas import CVDraftRequest, CVDraftResponse
+from app.api.v1.features.cv.service import draft_cv
+from app.core.config import settings
+
+router = APIRouter(prefix="/cv", tags=["CV Generator"])
+
+
+def require_internal_key(x_internal_key: str | None = Header(default=None)) -> None:
+    """Only the Golang backend calls this route: it checks access and charges tokens."""
+    expected = settings.CV_INTERNAL_KEY
+    if not expected:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "CV Generator belum dikonfigurasi.")
+    if not x_internal_key or not hmac.compare_digest(x_internal_key.encode(), expected.encode()):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Tidak diizinkan.")
+
+
+@router.post("/draft", response_model=CVDraftResponse, dependencies=[Depends(require_internal_key)])
+async def create_draft(req: CVDraftRequest, llm: LLM = Depends(get_llm)) -> CVDraftResponse:
+    return await draft_cv(req, llm)

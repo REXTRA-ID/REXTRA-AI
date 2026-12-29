@@ -1,0 +1,155 @@
+"""Builds a CV draft from the user's own activity text (spec 8.1-8.3)."""
+import json
+import re
+import time
+from typing import Callable
+
+import structlog
+from fastapi import HTTPException, status
+
+from app.api.v1.features.cv.llm import LLM, LLMError
+from app.api.v1.features.cv.numbers import unsupported_numbers
+from app.api.v1.features.cv.schemas import (
+    CVActivityIn,
+    CVDraftItem,
+    CVDraftRequest,
+    CVDraftResponse,
+    CVQuestion,
+)
+
+logger = structlog.get_logger()
+
+# The Go backend waits 120 s for this service; stay well inside it.
+TOTAL_BUDGET_SECONDS = 100.0
+ATTEMPT_TIMEOUT_SECONDS = 70.0
+MIN_RETRY_SECONDS = 20.0
+MAX_BULLETS = 4
+MAX_BULLET_CHARS = 300
+MAX_QUESTIONS = 10
+
+SYSTEM_PROMPT = """You write CV content for Indonesian students and fresh graduates applying for a job.
+Use ONLY the facts in the user's data. Return one JSON object, nothing else:
+{"summary": string, "items": [{"id": string, "relevant": boolean, "bullets": [string]}], "questions": [{"id": string, "question": string}]}
+
+Rules:
+- Write "summary" and every bullet in {language}. Write every "question" in Indonesian.
+- One item per activity id from the input, same ids, no new ids.
+- 2 to 4 bullets per activity. Each bullet starts with an active past-tense verb, says the action, the result, and the method or tool, and has at most 25 words. No first person, no name.
+- Numbers: use a number only if it appears in THAT activity's own text. Never estimate, round up, or add "+". Write numbers as digits.
+- If an activity has no measurable result, do not invent one: write the bullets without numbers and add a question asking for the result (for example the number of participants or users).
+- Do not add skills, tools, employers, titles, or achievements the user did not write.
+- "relevant" is true when the activity shows skills useful for the target position.
+- "summary": 2 to 4 sentences: the target position, the study program and level, the 1 or 2 strongest pieces of evidence from the activities, and the career direction. Use id "summary" for a question about the summary.
+"""
+
+
+def _activity_source(a: CVActivityIn) -> str:
+    return " ".join([a.name, a.role, a.organization, a.category, a.start, a.end, a.activities, a.outcomes])
+
+
+def build_messages(req: CVDraftRequest) -> list[dict]:
+    language = "Indonesian" if req.language == "id" else "English"
+    data = {
+        "target_position": req.target_position,
+        "education": [e.model_dump() for e in req.education],
+        "activities": [a.model_dump() for a in req.activities],
+    }
+    return [
+        {"role": "system", "content": SYSTEM_PROMPT.replace("{language}", language)},
+        {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
+    ]
+
+
+def _clean_text(value: object, limit: int) -> str | None:
+    if not isinstance(value, str):
+        return None
+    text = re.sub(r"\s+", " ", value).strip().lstrip("-•*·– ").strip()
+    if not text or len(text) > limit:
+        return None
+    return text
+
+
+def _parse(content: str) -> dict:
+    text = content.strip()
+    fenced = re.search(r"```(?:json)?\s*([\s\S]*?)\s*```", text)
+    if fenced:
+        text = fenced.group(1)
+    parsed = json.loads(text)
+    if not isinstance(parsed, dict) or not isinstance(parsed.get("items"), list):
+        raise ValueError("missing items")
+    return parsed
+
+
+def check_draft(req: CVDraftRequest, parsed: dict, usage: dict) -> CVDraftResponse:
+    by_id = {a.id: a for a in req.activities}
+    seen: dict[str, CVDraftItem] = {}
+    rejected = 0
+    for raw in parsed.get("items", []):
+        if not isinstance(raw, dict) or raw.get("id") not in by_id or raw["id"] in seen:
+            continue
+        source = _activity_source(by_id[raw["id"]])
+        bullets: list[str] = []
+        for b in raw.get("bullets") or []:
+            text = _clean_text(b, MAX_BULLET_CHARS)
+            if text is None:
+                continue
+            if unsupported_numbers(text, source):
+                rejected += 1
+                continue
+            bullets.append(text)
+        seen[raw["id"]] = CVDraftItem(id=raw["id"], relevant=raw.get("relevant") is True, bullets=bullets[:MAX_BULLETS])
+    items = [seen.get(a.id) or CVDraftItem(id=a.id, relevant=False, bullets=[]) for a in req.activities]
+
+    all_source = " ".join(
+        [req.target_position]
+        + [f"{e.level} {e.program}" for e in req.education]
+        + [_activity_source(a) for a in req.activities]
+    )
+    summary = _clean_text(parsed.get("summary"), 1200) or ""
+    if summary and unsupported_numbers(summary, all_source):
+        summary = ""
+
+    questions: list[CVQuestion] = []
+    for q in parsed.get("questions") or []:
+        if not isinstance(q, dict) or (q.get("id") not in by_id and q.get("id") != "summary"):
+            continue
+        text = _clean_text(q.get("question"), MAX_BULLET_CHARS)
+        if text:
+            questions.append(CVQuestion(id=q["id"], question=text))
+    return CVDraftResponse(
+        summary=summary, items=items, questions=questions[:MAX_QUESTIONS],
+        rejected_bullets=rejected, usage=usage,
+    )
+
+
+def _unavailable() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail={"error": "cv_ai_unavailable", "message": "Draf CV belum bisa dibuat. Coba lagi sebentar."},
+    )
+
+
+async def draft_cv(req: CVDraftRequest, llm: LLM, clock: Callable[[], float] = time.monotonic) -> CVDraftResponse:
+    messages = build_messages(req)
+    deadline = clock() + TOTAL_BUDGET_SECONDS
+    for attempt in (1, 2):
+        remaining = deadline - clock()
+        if attempt > 1 and remaining < MIN_RETRY_SECONDS:
+            break
+        started = clock()
+        try:
+            result = await llm(messages, min(ATTEMPT_TIMEOUT_SECONDS, remaining))
+        except LLMError:
+            continue
+        logger.info(
+            "cv_draft_llm_call", attempt=attempt, finish_reason=result.finish_reason,
+            seconds=round(clock() - started, 1), activities=len(req.activities), usage=result.usage,
+        )
+        if result.finish_reason == "length":
+            continue
+        try:
+            parsed = _parse(result.content)
+        except (ValueError, json.JSONDecodeError):
+            continue
+        return check_draft(req, parsed, result.usage)
+    raise _unavailable()

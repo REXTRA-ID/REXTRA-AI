@@ -46,6 +46,8 @@ services:
       SECRET_KEY: ${SECRET_KEY:-your-super-secret-key-change-in-production}
       # Must equal rextra-backend's JWT_SECRET
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set (same as rextra-backend)}
+      # Same value as rextra-backend's CV_INTERNAL_KEY; empty turns the CV Generator off
+      CV_INTERNAL_KEY: ${CV_INTERNAL_KEY:-}
 
 volumes:
   postgres_data:

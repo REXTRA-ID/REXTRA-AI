@@ -9,6 +9,7 @@ from fastapi import APIRouter
 from app.api.v1.features.career_profile.routers import session, riasec, ikigai, result
 from app.api.v1.features.career_profile.routers import user_career_profile
 from app.api.v1.features import history_router as history
+from app.api.v1.features.cv import router as cv
 from app.api.v1.master_data.routers import category
 
 # Create main v1 router
@@ -48,6 +49,11 @@ api_v1_router.include_router(
 api_v1_router.include_router(
     user_career_profile.router,
     tags=["Career Profile - User Profile"]
+)
+
+api_v1_router.include_router(
+    cv.router,
+    tags=["CV Generator"]
 )
 
 # Include other routers as needed
