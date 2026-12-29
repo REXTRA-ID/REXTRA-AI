@@ -72,7 +72,7 @@ def test_bullet_may_not_borrow_a_number_from_another_activity(monkeypatch):
 
 
 def test_summary_suggestion_guards(monkeypatch):
-    ok = "Mahasiswa S1 Statistika yang menuju posisi Data Analyst. Mengolah 1.200 baris data penjualan."
+    ok = "Mahasiswa S1 Statistika yang menuju posisi Data Analyst. Membersihkan 1.200 baris data penjualan."
     res, _ = _post(monkeypatch, {"summary": {"issue": "Terlalu umum.", "suggestion": ok}, "bullets": []})
     assert res.json()["findings"] == [
         {"id": "summary", "before": SUMMARY, "issue": "Terlalu umum.", "suggestion": ok}]
@@ -108,3 +108,10 @@ def test_missing_bullets_list_is_not_a_clean_review(monkeypatch):
 def test_key_and_input(monkeypatch):
     assert _post(monkeypatch, {}, key="x")[0].status_code == 401
     assert _post(monkeypatch, {}, body=_req(items=[], summary=""))[0].status_code == 422
+
+
+def test_new_claims_and_advice_never_reach_the_cv(monkeypatch):
+    for text in ("Membersihkan data penjualan untuk memastikan akurasi laporan strategis",
+                 "Membersihkan data penjualan, sebutkan alatnya"):
+        res, _ = _post(monkeypatch, {"summary": None, "bullets": [_bullet(suggestion=text)]})
+        assert res.json()["findings"][0]["suggestion"] == "", text
