@@ -57,7 +57,9 @@ async def openrouter_json(messages: list[dict], timeout: float) -> LLMResult:
             data = response.json()
     except (httpx.HTTPError, ValueError) as exc:
         ai_request_counter.labels(dimension="cv_draft", status="failed").inc()
-        logger.warning("cv_draft_llm_error", error=type(exc).__name__)
+        # The status tells an empty OpenRouter balance (402) from an outage.
+        code = exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+        logger.warning("cv_draft_llm_error", error=type(exc).__name__, status_code=code)
         raise LLMError(type(exc).__name__) from exc
 
     try:

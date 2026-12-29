@@ -119,3 +119,24 @@ def test_guards(monkeypatch):
     assert _post(monkeypatch, _reply(), key="salah")[0].status_code == 401
     res, _ = _post(monkeypatch, LLMError("down"))
     assert res.status_code == 503 and res.json()["detail"]["error"] == "cv_ai_unavailable"
+
+
+@pytest.mark.parametrize("label, want", [
+    # Labels the real model wrote; the app offers the label as a skill name.
+    ("Memahami dasar HTML & CSS", "HTML & CSS"),
+    ("Mahir Figma atau Sketch", "Figma atau Sketch"),
+    ("Merancang wireframe", "Wireframe"),
+    ("Mampu mengoperasikan Google Sheets", "Google Sheets"),
+    ("Proficient in Excel", "Excel"),
+    ("Design system", "Design system"),
+    ("Menguasai", "Menguasai"),
+])
+def test_a_skill_label_is_only_the_name(monkeypatch, label, want):
+    ad = f"PT Contoh membuka lowongan. Kualifikasi pelamar: {label}. " + "Kirim lamaran sebelum akhir bulan ini. " * 2
+    res, _ = _post(monkeypatch, _reply(_req(label, label, "skill", "required", [])), text=ad)
+    assert _requirements(res)[0]["label"] == want
+
+
+def test_other_labels_are_kept(monkeypatch):
+    res, _ = _post(monkeypatch, _reply(_req("Mampu bekerja dalam tim", "Mampu bekerja dalam tim", "other")))
+    assert _requirements(res)[0]["label"] == "Mampu bekerja dalam tim"
