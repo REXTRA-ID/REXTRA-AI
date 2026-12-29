@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     CELERY_BROKER_URL: str
 
     # AI provider: which one answers every AI feature. Only its own key is needed.
-    AI_PROVIDER: Literal["openrouter", "anthropic", "openai"] = "openrouter"
+    AI_PROVIDER: Literal["openrouter", "anthropic", "openai", "gemini"] = "openrouter"
 
     OPENROUTER_API_KEY: str | None = None
     OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
@@ -38,6 +38,12 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str | None = None
     OPENAI_BASE_URL: str = "https://api.openai.com/v1"
     OPENAI_MODEL: str = "gpt-6-luna"
+
+    # Google's terms bar apps likely to be used by under-18s, and free-tier keys
+    # may not receive personal data: use this for tests with made-up data.
+    GEMINI_API_KEY: str | None = None
+    GEMINI_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    GEMINI_MODEL: str = "gemini-3-flash-preview"
 
     # AI Settings
     AI_MAX_TOKENS: int = 2000

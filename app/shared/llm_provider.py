@@ -10,7 +10,7 @@ import httpx
 from app.core.config import settings
 
 # These models think before answering and count it toward the output cap.
-THINKING_PROVIDERS = {"anthropic", "openai"}
+THINKING_PROVIDERS = {"anthropic", "openai", "gemini"}
 
 _ANTHROPIC_FINISH = {
     "end_turn": "stop",
@@ -40,7 +40,7 @@ async def complete(
     title: str, json_object: bool = False, low_effort: bool = False,
 ) -> LLMResult:
     """`json_object` and `low_effort` matter to OpenRouter only as extra fields;
-    OpenAI and Claude always run at low effort, to bound latency and cost."""
+    the other providers always run at low effort, to bound latency and cost."""
     if settings.AI_PROVIDER == "anthropic":
         return await _anthropic(messages, max_tokens, timeout)
 
@@ -51,6 +51,15 @@ async def complete(
             "model": settings.OPENAI_MODEL,
             "messages": messages,
             "max_completion_tokens": max_tokens,
+            "reasoning_effort": "low",
+        }
+    elif settings.AI_PROVIDER == "gemini":
+        url, key, headers = settings.GEMINI_BASE_URL, settings.GEMINI_API_KEY, {}
+        # No temperature: Google deprecated it and newer Gemini models may refuse it.
+        body = {
+            "model": settings.GEMINI_MODEL,
+            "messages": messages,
+            "max_tokens": max_tokens,
             "reasoning_effort": "low",
         }
     else:

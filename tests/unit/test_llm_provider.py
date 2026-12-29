@@ -73,6 +73,8 @@ def provider(monkeypatch):
     monkeypatch.setattr(settings, "OPENROUTER_BASE_URL", p.url)
     monkeypatch.setattr(settings, "OPENAI_BASE_URL", p.url)
     monkeypatch.setattr(settings, "ANTHROPIC_BASE_URL", p.url)
+    monkeypatch.setattr(settings, "GEMINI_BASE_URL", p.url, raising=False)
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", "key-gemini", raising=False)
     monkeypatch.setattr(settings, "OPENROUTER_API_KEY", "key-openrouter")
     monkeypatch.setattr(settings, "OPENAI_API_KEY", "key-openai")
     monkeypatch.setattr(settings, "ANTHROPIC_API_KEY", "key-anthropic")
@@ -125,6 +127,25 @@ async def test_openai_request_uses_its_own_field_names(provider):
     assert result.content == '{"ok": 1}'
 
 
+async def test_gemini_request_goes_straight_to_google(provider):
+    p = provider("gemini", (200, CHAT_REPLY))
+    result = await get_llm()(MESSAGES, 5)
+    path, headers, body = p.requests[0]
+    assert path == "/chat/completions"
+    assert headers["Authorization"] == "Bearer key-gemini"
+    assert body == {
+        "model": settings.GEMINI_MODEL, "messages": MESSAGES, "max_tokens": 8000,
+        "response_format": {"type": "json_object"}, "reasoning_effort": "low",
+    }
+    assert result.content == '{"ok": 1}'
+
+
+async def test_kenali_diri_leaves_gemini_room_for_thinking(provider):
+    p = provider("gemini", (200, CHAT_REPLY))
+    await GeminiFlashClient().chat_completion(MESSAGES, max_tokens=1000)
+    assert p.requests[0][2]["max_tokens"] == 3000
+
+
 async def test_anthropic_request_and_answer(provider):
     p = provider("anthropic", (200, claude_reply()))
     result = await get_llm()(MESSAGES, 5)
@@ -146,7 +167,7 @@ async def test_anthropic_stop_reasons_use_the_shared_names(provider, stop_reason
     assert (result.content, result.finish_reason) == ("", finish)
 
 
-@pytest.mark.parametrize("name", ["openrouter", "openai", "anthropic"])
+@pytest.mark.parametrize("name", ["openrouter", "openai", "anthropic", "gemini"])
 @pytest.mark.parametrize("status", [402, 429, 500])
 async def test_cv_call_fails_once_without_hidden_retries(provider, name, status):
     p = provider(name, (status, {"error": {"type": "x", "message": "x"}}))
@@ -155,7 +176,7 @@ async def test_cv_call_fails_once_without_hidden_retries(provider, name, status)
     assert len(p.requests) == 1
 
 
-@pytest.mark.parametrize("name", ["openrouter", "openai", "anthropic"])
+@pytest.mark.parametrize("name", ["openrouter", "openai", "anthropic", "gemini"])
 async def test_cv_call_stops_at_its_timeout(provider, name):
     p = provider(name, (200, CHAT_REPLY))
     p.delay = 1
@@ -164,7 +185,7 @@ async def test_cv_call_stops_at_its_timeout(provider, name):
     assert len(p.requests) == 1
 
 
-@pytest.mark.parametrize("name", ["openrouter", "openai"])
+@pytest.mark.parametrize("name", ["openrouter", "openai", "gemini"])
 async def test_malformed_answer_is_an_llm_error(provider, name):
     provider(name, (200, {"choices": []}))
     with pytest.raises(LLMError):
@@ -193,7 +214,7 @@ async def test_kenali_diri_leaves_room_for_thinking(provider):
 
 
 @pytest.mark.parametrize("name, reply", [
-    ("openrouter", CHAT_REPLY), ("openai", CHAT_REPLY), ("anthropic", claude_reply()),
+    ("openrouter", CHAT_REPLY), ("openai", CHAT_REPLY), ("gemini", CHAT_REPLY), ("anthropic", claude_reply()),
 ])
 async def test_kenali_diri_retries_a_rate_limit(provider, no_wait, name, reply):
     p = provider(name, (429, {"error": {"type": "x", "message": "x"}}), (200, reply))
@@ -201,7 +222,7 @@ async def test_kenali_diri_retries_a_rate_limit(provider, no_wait, name, reply):
     assert len(p.requests) == 2
 
 
-@pytest.mark.parametrize("name", ["openrouter", "openai", "anthropic"])
+@pytest.mark.parametrize("name", ["openrouter", "openai", "anthropic", "gemini"])
 async def test_kenali_diri_does_not_retry_an_empty_balance(provider, no_wait, name):
     p = provider(name, (402, {"error": {"type": "x", "message": "x"}}))
     with pytest.raises(Exception, match="AI request failed"):
@@ -223,7 +244,7 @@ BASE = dict(
 )
 AI_VARS = [
     "AI_PROVIDER", "OPENROUTER_API_KEY", "OPENROUTER_MODEL", "OPENAI_API_KEY", "OPENAI_MODEL",
-    "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL",
+    "ANTHROPIC_API_KEY", "ANTHROPIC_MODEL", "GEMINI_API_KEY", "GEMINI_MODEL",
 ]
 
 
@@ -240,6 +261,7 @@ def test_openrouter_stays_the_default(clean_env):
 
 @pytest.mark.parametrize("name, key, model", [
     ("anthropic", "ANTHROPIC_API_KEY", "claude-haiku-5-5"), ("openai", "OPENAI_API_KEY", "gpt-6-luna"),
+    ("gemini", "GEMINI_API_KEY", "gemini-3-flash-preview"),
 ])
 def test_other_providers_need_only_their_own_key(clean_env, name, key, model):
     s = Settings(_env_file=None, AI_PROVIDER=name, **{key: "k"}, **BASE)
@@ -248,6 +270,7 @@ def test_other_providers_need_only_their_own_key(clean_env, name, key, model):
 
 @pytest.mark.parametrize("name, key", [
     ("openrouter", "OPENROUTER_API_KEY"), ("anthropic", "ANTHROPIC_API_KEY"), ("openai", "OPENAI_API_KEY"),
+    ("gemini", "GEMINI_API_KEY"),
 ])
 def test_a_missing_key_stops_the_start_and_is_named(clean_env, name, key):
     with pytest.raises(ValidationError, match=key):
@@ -256,4 +279,4 @@ def test_a_missing_key_stops_the_start_and_is_named(clean_env, name, key):
 
 def test_an_unknown_provider_stops_the_start(clean_env):
     with pytest.raises(ValidationError, match="AI_PROVIDER"):
-        Settings(_env_file=None, AI_PROVIDER="gemini", OPENROUTER_API_KEY="k", **BASE)
+        Settings(_env_file=None, AI_PROVIDER="bard", OPENROUTER_API_KEY="k", **BASE)

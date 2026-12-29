@@ -73,6 +73,7 @@ Semua fitur AI (Kenali Diri dan CV) memakai satu penyedia yang dipilih di `.env`
 | `openrouter` (bawaan) | `OPENROUTER_API_KEY` | `OPENROUTER_MODEL=google/gemini-3-flash-preview` |
 | `anthropic` | `ANTHROPIC_API_KEY` | `ANTHROPIC_MODEL=claude-haiku-5-5` |
 | `openai` | `OPENAI_API_KEY` | `OPENAI_MODEL=gpt-6-luna` |
+| `gemini` | `GEMINI_API_KEY` | `GEMINI_MODEL=gemini-3-flash-preview` |
 
 Contoh `.env`:
 
@@ -81,7 +82,8 @@ AI_PROVIDER=anthropic
 ANTHROPIC_API_KEY=...
 ```
 
-- Restart service setelah mengubah `.env`. Bila key kosong, `anthropic` dan `openai` menolak start dan menyebut nama variabelnya.
+- Restart service setelah mengubah `.env`. Bila key kosong, `anthropic`, `openai` dan `gemini` menolak start dan menyebut nama variabelnya.
 - `anthropic` membutuhkan package `anthropic` di image, jadi build ulang image yang dibuat sebelum package ini ditambahkan.
 - `ANTHROPIC_MODEL` harus Claude 4.6 atau lebih baru.
+- `gemini` hanya untuk uji dengan data fiktif: [ketentuan Google](https://ai.google.dev/gemini-api/terms) melarang aplikasi yang mungkin dipakai orang di bawah 18 tahun, dan paket gratisnya tidak boleh menerima data pribadi.
 - File `docker-compose*` punya nilai `OPENROUTER_MODEL` bawaan sendiri.
