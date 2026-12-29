@@ -55,7 +55,7 @@ def _item_source(i: CVScoreItemIn) -> str:
     return " ".join([i.title, i.name, i.organization, i.original, *i.bullets])
 
 
-def _suggestion(value: object, before: str, source: str, limit: int) -> str:
+def safe_suggestion(value: object, before: str, source: str, limit: int) -> str:
     text = clean_text(value, limit) or ""
     if text == before.strip() or is_advice(text) or unsupported_numbers(text, source) or new_words(text, source):
         return ""
@@ -73,7 +73,7 @@ def check_findings(req: CVScoreRequest, parsed: dict) -> list[CVFinding]:
                 + [f"{e.level} {e.program} {e.graduation}" for e in req.education]
                 + [_item_source(i) for i in req.items]
             )
-            text = _suggestion(raw.get("suggestion"), req.summary, source, MAX_SUMMARY_CHARS)
+            text = safe_suggestion(raw.get("suggestion"), req.summary, source, MAX_SUMMARY_CHARS)
             if still_studying(req.education) and GRADUATE_WORDS.search(text):
                 text = ""
             findings.append(CVFinding(id="summary", before=req.summary, issue=issue, suggestion=text))
@@ -91,7 +91,7 @@ def check_findings(req: CVScoreRequest, parsed: dict) -> list[CVFinding]:
         before = item.bullets[index]
         findings.append(CVFinding(
             id=item.id, before=before, issue=issue,
-            suggestion=_suggestion(b.get("suggestion"), before, _item_source(item), MAX_BULLET_CHARS),
+            suggestion=safe_suggestion(b.get("suggestion"), before, _item_source(item), MAX_BULLET_CHARS),
         ))
         if len(seen) == MAX_FINDINGS:
             break

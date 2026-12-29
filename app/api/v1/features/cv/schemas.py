@@ -102,3 +102,18 @@ class CVFinding(BaseModel):
 class CVScoreResponse(BaseModel):
     findings: list[CVFinding]
     usage: dict
+
+
+class ActivityReviewRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    category: str = Field(default="", max_length=60)
+    role: str = Field(default="", max_length=150)
+    ongoing: bool = False
+    activities: str = Field(default="", max_length=3000)
+    outcomes: str = Field(default="", max_length=3000)
+
+    @model_validator(mode="after")
+    def _something_to_review(self) -> "ActivityReviewRequest":
+        if not self.activities.strip() and not self.outcomes.strip():
+            raise ValueError("nothing to review")
+        return self
