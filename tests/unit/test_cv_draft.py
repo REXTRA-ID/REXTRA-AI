@@ -150,7 +150,13 @@ def test_bullets_are_capped_at_four(monkeypatch):
     many["items"][0]["bullets"] = ["Membersihkan data", "Menulis laporan", "Membuat skrip",
                                    "Menyajikan hasil", "Merapikan arsip"]
     client, _ = _client([_ok(many)], monkeypatch)
-    assert len(_post(client).json()["items"][0]["bullets"]) == 4
+    body = _req()
+    # Six facts written, so only the overall limit of four applies.
+    body["activities"][0]["activities"] = ("Membersihkan data. Menulis laporan. Membuat skrip. "
+                                           "Menyajikan hasil. Merapikan arsip.")
+    body["activities"][0]["outcomes"] = "Laporan mingguan dipakai 3 tim"
+    r = client.post("/api/v1/cv/draft", json=body, headers={"X-Internal-Key": KEY})
+    assert len(r.json()["items"][0]["bullets"]) == 4
 
 
 def test_broken_json_is_retried_once(monkeypatch):

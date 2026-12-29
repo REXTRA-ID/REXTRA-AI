@@ -8,6 +8,10 @@ MONTH = r"^\d{4}-(0[1-9]|1[0-2])$"
 class CVEducationIn(BaseModel):
     level: str = Field(min_length=1, max_length=30)
     program: str = Field(default="", max_length=150)
+    # None when an older backend does not say; True while still studying.
+    ongoing: bool | None = None
+    # Graduation month: expected when ongoing, actual otherwise.
+    graduation: str = Field(default="", pattern=r"^(\d{4}-(0[1-9]|1[0-2]))?$")
 
 
 class CVActivityIn(BaseModel):

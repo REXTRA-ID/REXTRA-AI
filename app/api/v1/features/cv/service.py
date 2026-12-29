@@ -34,13 +34,35 @@ Use ONLY the facts in the user's data. Return one JSON object, nothing else:
 Rules:
 - Write "summary" and every bullet in {language}. Write every "question" in Indonesian.
 - One item per activity id from the input, same ids, no new ids.
-- 2 to 4 bullets per activity. Each bullet starts with an active past-tense verb, says the action, the result, and the method or tool, and has at most 25 words. No first person, no name.
+- 1 to 3 bullets per activity: one bullet per fact the user wrote. Fewer bullets are better than a bullet that adds anything. Each bullet starts with an active past-tense verb, says the action, and the result and the method or tool when the user wrote them, and has at most 25 words. No first person, no name.
+- Do not add qualities, purposes, techniques, or effects the user did not write: no "real-time", "automated", "efficient", "strategic", "comprehensive", "successfully", no method names, no "to support ..." or "to understand ..." unless the text says so.
 - Numbers: use a number only if it appears in THAT activity's own text. Never estimate, round up, or add "+". Write numbers as digits.
 - If an activity has no measurable result, do not invent one: write the bullets without numbers and add a question asking for the result (for example the number of participants or users).
 - Do not add skills, tools, employers, titles, or achievements the user did not write.
 - "relevant" is true when the activity shows skills useful for the target position.
 - "summary": 2 to 4 sentences: the target position, the study program and level, the 1 or 2 strongest pieces of evidence from the activities, and the career direction. Use id "summary" for a question about the summary.
+- Education "ongoing": true means the user is still studying. Call them a student ("mahasiswa" / "student"), never "lulusan", "alumni", "fresh graduate", or "graduate". You may say when they expect to graduate (the "graduation" month). Only call the user a graduate when "ongoing" is false.
 """
+
+
+# Words that say the user has graduated (spec 8.2: no invented facts).
+GRADUATE_WORDS = re.compile(
+    r"\b(lulusan|alumni|alumnus|alumna|(telah|sudah)\s+lulus|fresh\s*graduate|graduated|graduate)\b(?!\s+(in|on|by)\s+\w+\s+\d{4})",
+    re.IGNORECASE,
+)
+# A fact ends at ";" or a new line, or at ".", "!" or "?" before a capital
+# letter or the end. "87.5%" and "dll. di" stay one fact.
+FACT_END = re.compile(r";|\n+|[.!?](?=\s+[A-Z]|\s*$)")
+
+
+def _facts(a: CVActivityIn) -> int:
+    parts = FACT_END.split(f"{a.activities}\n{a.outcomes}")
+    return sum(1 for p in parts if re.search(r"\w", p))
+
+
+def _still_studying(req: CVDraftRequest) -> bool:
+    known = [e.ongoing for e in req.education if e.ongoing is not None]
+    return bool(known) and all(known)
 
 
 def _activity_source(a: CVActivityIn) -> str:
@@ -97,16 +119,21 @@ def check_draft(req: CVDraftRequest, parsed: dict, usage: dict) -> CVDraftRespon
                 rejected += 1
                 continue
             bullets.append(text)
-        seen[raw["id"]] = CVDraftItem(id=raw["id"], relevant=raw.get("relevant") is True, bullets=bullets[:MAX_BULLETS])
+        # One bullet per written fact; extra bullets are padding.
+        cap = min(MAX_BULLETS, max(1, _facts(by_id[raw["id"]])))
+        seen[raw["id"]] = CVDraftItem(id=raw["id"], relevant=raw.get("relevant") is True, bullets=bullets[:cap])
     items = [seen.get(a.id) or CVDraftItem(id=a.id, relevant=False, bullets=[]) for a in req.activities]
 
     all_source = " ".join(
         [req.target_position]
-        + [f"{e.level} {e.program}" for e in req.education]
+        + [f"{e.level} {e.program} {e.graduation}" for e in req.education]
         + [_activity_source(a) for a in req.activities]
     )
     summary = _clean_text(parsed.get("summary"), 1200) or ""
     if summary and unsupported_numbers(summary, all_source):
+        summary = ""
+    graduate_claim = bool(summary) and _still_studying(req) and GRADUATE_WORDS.search(summary) is not None
+    if graduate_claim:
         summary = ""
 
     questions: list[CVQuestion] = []
@@ -116,6 +143,11 @@ def check_draft(req: CVDraftRequest, parsed: dict, usage: dict) -> CVDraftRespon
         text = _clean_text(q.get("question"), MAX_BULLET_CHARS)
         if text:
             questions.append(CVQuestion(id=q["id"], question=text))
+    if graduate_claim:
+        questions.insert(0, CVQuestion(
+            id="summary",
+            question="Ringkasan dari AI menyebutmu sudah lulus, jadi tidak dipakai. Tulis ringkasan singkat sebagai mahasiswa yang sedang menempuh studi.",
+        ))
     return CVDraftResponse(
         summary=summary, items=items, questions=questions[:MAX_QUESTIONS],
         rejected_bullets=rejected, usage=usage,

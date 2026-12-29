@@ -1,0 +1,101 @@
+"""Facts the model may not invent: graduate status, padding bullets.
+
+The texts below come from a real draft (google/gemini-3-flash-preview,
+29-12-2026) that called a current student "Lulusan" and padded short
+activities to three bullets.
+"""
+import json
+
+from app.api.v1.features.cv.schemas import CVDraftRequest
+from app.api.v1.features.cv.service import SYSTEM_PROMPT, build_messages, check_draft
+
+SENTIMEN = {
+    "id": "a1", "category": "Proyek", "name": "Proyek Analisis Sentimen", "role": "Pengembang",
+    "organization": "", "start": "2025-06", "end": "2025-07",
+    "activities": "Mengklasifikasi sentimen ulasan aplikasi dengan Python.", "outcomes": "Akurasi model 87%.",
+}
+REAL_SENTIMEN_BULLETS = [
+    "Mengklasifikasi sentimen ulasan aplikasi menggunakan Python untuk memahami persepsi pengguna.",
+    "Mencapai akurasi model sebesar 87% dalam memproses data teks ulasan.",
+    "Menerapkan teknik pemrosesan bahasa alami untuk menghasilkan wawasan dari data tidak terstruktur.",
+]
+REAL_SUMMARY = ("Lulusan S1 Statistika yang berfokus menjadi Data Analyst dengan pengalaman magang dalam "
+                "mengolah data penjualan. Berkomitmen mengembangkan karier di bidang analisis data.")
+
+
+def _req(ongoing=True, language="id", activities=None, education=None):
+    return CVDraftRequest(
+        language=language, target_position="Data Analyst",
+        education=education if education is not None else
+        [{"level": "S1", "program": "Statistika", "ongoing": ongoing, "graduation": "2026-08"}],
+        activities=activities or [SENTIMEN],
+    )
+
+
+def _draft(summary="", bullets=None, aid="a1"):
+    return {"summary": summary, "items": [{"id": aid, "relevant": True, "bullets": bullets or ["Membuat sesuatu"]}],
+            "questions": []}
+
+
+def test_education_status_is_sent_to_the_model():
+    data = json.loads(build_messages(_req())[1]["content"])
+    assert data["education"] == [{"level": "S1", "program": "Statistika", "ongoing": True, "graduation": "2026-08"}]
+
+
+def test_prompt_rules_for_students_and_bullets():
+    prompt = SYSTEM_PROMPT.lower()
+    assert "lulusan" in prompt and "ongoing" in prompt
+    assert "2 to 4 bullets" not in prompt
+    assert "1 to 3 bullets" in prompt
+
+
+def test_graduate_claim_for_a_current_student_drops_the_summary():
+    out = check_draft(_req(ongoing=True), _draft(REAL_SUMMARY), {})
+    assert out.summary == ""
+    assert any(q.id == "summary" for q in out.questions)
+
+
+def test_graduate_claim_is_kept_for_a_graduate():
+    out = check_draft(_req(ongoing=False), _draft(REAL_SUMMARY), {})
+    assert out.summary == REAL_SUMMARY
+
+
+def test_english_graduate_words():
+    for bad in ["A fresh graduate in Statistics seeking a Data Analyst role.",
+                "Statistics graduate with internship experience.",
+                "Graduated in Statistics from a public university.",
+                "An alumnus of the Statistics program."]:
+        assert check_draft(_req(language="en"), _draft(bad), {}).summary == "", bad
+    good = "Statistics student expected to graduate in August 2026, aiming for a Data Analyst role."
+    assert check_draft(_req(language="en"), _draft(good), {}).summary == good
+
+
+def test_no_status_from_an_older_backend_keeps_the_summary():
+    req = _req(education=[{"level": "S1", "program": "Statistika"}])
+    assert check_draft(req, _draft(REAL_SUMMARY), {}).summary == REAL_SUMMARY
+
+
+def test_bullets_are_capped_at_the_facts_written():
+    out = check_draft(_req(), _draft(bullets=REAL_SENTIMEN_BULLETS), {})
+    assert out.items[0].bullets == REAL_SENTIMEN_BULLETS[:2]
+
+
+def test_activity_without_text_gets_one_bullet():
+    bare = {**SENTIMEN, "activities": "", "outcomes": ""}
+    out = check_draft(_req(activities=[bare]), _draft(bullets=["Mengembangkan proyek", "Menganalisis data"]), {})
+    assert len(out.items[0].bullets) == 1
+
+
+def test_decimals_and_abbreviations_do_not_split_facts():
+    one = {**SENTIMEN, "activities": "Akurasi 87.5% dengan Python dll. di proyek kampus", "outcomes": ""}
+    out = check_draft(_req(activities=[one]), _draft(bullets=["Mencapai akurasi 87.5% dengan Python", "Mengerjakan proyek kampus"]), {})
+    # "87.5%" and "dll. di" are not sentence ends: still one fact, one bullet.
+    assert len(out.items[0].bullets) == 1
+
+
+def test_indonesian_graduation_phrases():
+    for bad in ["Telah lulus dari S1 Statistika dan siap bekerja sebagai Data Analyst.",
+                "Sudah lulus S1 Statistika."]:
+        assert check_draft(_req(), _draft(bad), {}).summary == "", bad
+    good = "Mahasiswa S1 Statistika yang akan lulus pada Agustus 2026."
+    assert check_draft(_req(), _draft(good), {}).summary == good
