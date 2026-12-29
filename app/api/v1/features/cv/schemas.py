@@ -117,3 +117,35 @@ class ActivityReviewRequest(BaseModel):
         if not self.activities.strip() and not self.outcomes.strip():
             raise ValueError("nothing to review")
         return self
+
+
+class JobReadRequest(BaseModel):
+    # The app allows 8000; masking contact details can make it a little longer.
+    text: str = Field(max_length=9000)
+
+    @field_validator("text")
+    @classmethod
+    def _long_enough(cls, v: str) -> str:
+        if len(v.strip()) < 100:
+            raise ValueError("text is too short for a job ad")
+        return v.strip()
+
+
+class JobRequirement(BaseModel):
+    quote: str  # the ad's own words
+    label: str
+    kind: str  # skill, tool, education, experience, language, other
+    priority: str  # required or preferred
+    terms: list[str]  # names a CV may use for a skill or tool
+
+
+class JobPosition(BaseModel):
+    title: str
+    requirements: list[JobRequirement]
+
+
+class JobReadResponse(BaseModel):
+    company: str
+    language: str  # id, en, or "" when unknown
+    positions: list[JobPosition]  # empty when the text is not a job ad
+    usage: dict

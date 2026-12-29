@@ -3,6 +3,7 @@ import hmac
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 
 from app.api.v1.features.cv.activity import review_activity
+from app.api.v1.features.cv.job import read_job
 from app.api.v1.features.cv.llm import LLM, get_llm
 from app.api.v1.features.cv.schemas import (
     ActivityReviewRequest,
@@ -10,6 +11,8 @@ from app.api.v1.features.cv.schemas import (
     CVDraftResponse,
     CVScoreRequest,
     CVScoreResponse,
+    JobReadRequest,
+    JobReadResponse,
 )
 from app.api.v1.features.cv.score import score_cv
 from app.api.v1.features.cv.service import draft_cv
@@ -40,3 +43,8 @@ async def create_score(req: CVScoreRequest, llm: LLM = Depends(get_llm)) -> CVSc
 @router.post("/activity", response_model=CVScoreResponse, dependencies=[Depends(require_internal_key)])
 async def create_activity_review(req: ActivityReviewRequest, llm: LLM = Depends(get_llm)) -> CVScoreResponse:
     return await review_activity(req, llm)
+
+
+@router.post("/job", response_model=JobReadResponse, dependencies=[Depends(require_internal_key)])
+async def create_job_reading(req: JobReadRequest, llm: LLM = Depends(get_llm)) -> JobReadResponse:
+    return await read_job(req, llm)
