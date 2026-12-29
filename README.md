@@ -63,3 +63,25 @@ make docker-migrate ENV=dev
 # Jalankan seeder data profesi & RIASEC
 make docker-seeder ENV=dev
 ```
+
+## 🤖 Penyedia AI
+
+Semua fitur AI (Kenali Diri dan CV) memakai satu penyedia yang dipilih di `.env`. Hanya key milik penyedia terpilih yang wajib diisi.
+
+| `AI_PROVIDER` | Key | Model bawaan (bisa diganti) |
+|---|---|---|
+| `openrouter` (bawaan) | `OPENROUTER_API_KEY` | `OPENROUTER_MODEL=google/gemini-3-flash-preview` |
+| `anthropic` | `ANTHROPIC_API_KEY` | `ANTHROPIC_MODEL=claude-haiku-5-5` |
+| `openai` | `OPENAI_API_KEY` | `OPENAI_MODEL=gpt-6-luna` |
+
+Contoh `.env`:
+
+```bash
+AI_PROVIDER=anthropic
+ANTHROPIC_API_KEY=...
+```
+
+- Restart service setelah mengubah `.env`. Bila key kosong, `anthropic` dan `openai` menolak start dan menyebut nama variabelnya.
+- `anthropic` membutuhkan package `anthropic` di image, jadi build ulang image yang dibuat sebelum package ini ditambahkan.
+- `ANTHROPIC_MODEL` harus Claude 4.6 atau lebih baru.
+- File `docker-compose*` punya nilai `OPENROUTER_MODEL` bawaan sendiri.

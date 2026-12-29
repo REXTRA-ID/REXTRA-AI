@@ -1,4 +1,6 @@
-from pydantic import Field
+from typing import Literal
+
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -22,10 +24,20 @@ class Settings(BaseSettings):
     # Celery
     CELERY_BROKER_URL: str
 
-    # OpenRouter AI
-    OPENROUTER_API_KEY: str
+    # AI provider: which one answers every AI feature. Only its own key is needed.
+    AI_PROVIDER: Literal["openrouter", "anthropic", "openai"] = "openrouter"
+
+    OPENROUTER_API_KEY: str | None = None
     OPENROUTER_BASE_URL: str = "https://openrouter.ai/api/v1"
     OPENROUTER_MODEL: str = "google/gemini-3-flash-preview"
+
+    ANTHROPIC_API_KEY: str | None = None
+    ANTHROPIC_BASE_URL: str = "https://api.anthropic.com"
+    ANTHROPIC_MODEL: str = "claude-haiku-5-5"
+
+    OPENAI_API_KEY: str | None = None
+    OPENAI_BASE_URL: str = "https://api.openai.com/v1"
+    OPENAI_MODEL: str = "gpt-6-luna"
 
     # AI Settings
     AI_MAX_TOKENS: int = 2000
@@ -43,7 +55,22 @@ class Settings(BaseSettings):
     SENTRY_DSN: str | None = None
     LOG_LEVEL: str = "INFO"
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    # Startup errors must not print the values, which include the keys.
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", hide_input_in_errors=True)
+
+    @property
+    def ai_model(self) -> str:
+        return getattr(self, f"{self.AI_PROVIDER.upper()}_MODEL")
+
+    @model_validator(mode="after")
+    def _chosen_provider_has_a_key(self):
+        name = f"{self.AI_PROVIDER.upper()}_API_KEY"
+        key = getattr(self, name)
+        # The compose files pass an unset OpenRouter key as "", and the features
+        # without AI must keep starting then.
+        if key is None or (not key.strip() and self.AI_PROVIDER != "openrouter"):
+            raise ValueError(f"AI_PROVIDER={self.AI_PROVIDER} needs {name}")
+        return self
 
 
 settings = Settings()

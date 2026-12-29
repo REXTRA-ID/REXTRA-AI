@@ -1,19 +1,19 @@
-import httpx
 import asyncio
 import json
 import re
 from typing import Dict, Any, Optional
 from app.core.config import settings
 from app.core.metrics import ai_request_counter, ai_response_time, ai_cost_tracker
+from app.shared.llm_provider import THINKING_PROVIDERS, LLMProviderError, complete
 import structlog
 
 logger = structlog.get_logger()
 
+# Callers size max_tokens for the answer alone.
+THINKING_ROOM = 2000
+
 class GeminiFlashClient:
     def __init__(self):
-        self.api_key = settings.OPENROUTER_API_KEY
-        self.base_url = settings.OPENROUTER_BASE_URL
-        self.model = settings.OPENROUTER_MODEL
         self.timeout = 60
 
     async def chat_completion(
@@ -37,75 +37,41 @@ class GeminiFlashClient:
         """
         retry_count = 0
         max_retries = 3
+        if settings.AI_PROVIDER in THINKING_PROVIDERS:
+            max_tokens += THINKING_ROOM
 
         while retry_count <= max_retries:
             try:
-                # Measure response time
                 with ai_response_time.labels(dimension=dimension).time():
-                    async with httpx.AsyncClient() as client:
-                        response = await client.post(
-                            f"{self.base_url}/chat/completions",
-                            headers={
-                                "Authorization": f"Bearer {self.api_key}",
-                                "Content-Type": "application/json",
-                                "HTTP-Referer": "http://localhost:8000",  # OpenRouter sering minta ini
-                                "X-Title": "My FastAPI App",  # Opsional tapi disarankan
-                            },
-                            json={
-                                "model": self.model,
-                                "messages": messages,
-                                "max_tokens": max_tokens,
-                                "temperature": temperature
-                            },
-                            timeout=self.timeout
-                        )
+                    result = await complete(
+                        messages, max_tokens=max_tokens, temperature=temperature,
+                        timeout=self.timeout, title="My FastAPI App",
+                    )
+                if not result.content:
+                    logger.error("ai_request_empty_answer", finish_reason=result.finish_reason)
+                    break
 
-                        response.raise_for_status()
-                        data = response.json()
+                ai_request_counter.labels(dimension=dimension, status="success").inc()
+                logger.info("ai_request_success", dimension=dimension, retry_count=retry_count)
+                return result.content
 
-                        # Extract response
-                        generated_text = data["choices"][0]["message"]["content"]
-
-                        # Track metrics
-                        ai_request_counter.labels(
-                            dimension=dimension,
-                            status="success"
-                        ).inc()
-
-                        logger.info(
-                            "ai_request_success",
-                            dimension=dimension,
-                            retry_count=retry_count
-                        )
-
-                        return generated_text
-
-            except httpx.TimeoutException:
-                retry_count += 1
-                logger.warning(
-                    "ai_request_timeout",
-                    dimension=dimension,
-                    retry_count=retry_count
-                )
-                if retry_count <= max_retries:
-                    await asyncio.sleep(2 * retry_count)  # Exponential backoff
-                    continue
-
-            except httpx.HTTPStatusError as e:
-                if e.response.status_code == 429:  # Rate limit
+            except LLMProviderError as e:
+                if e.timeout:
+                    retry_count += 1
+                    wait_time = 2 * retry_count
+                    logger.warning("ai_request_timeout", dimension=dimension, retry_count=retry_count)
+                elif e.status_code == 429:  # Rate limit
                     retry_count += 1
                     wait_time = 2 ** retry_count
-                    logger.warning(
-                        "ai_rate_limit_hit",
-                        wait_seconds=wait_time
+                    logger.warning("ai_rate_limit_hit", wait_seconds=wait_time)
+                else:
+                    logger.error(
+                        "ai_request_error", provider=settings.AI_PROVIDER,
+                        error=e.reason, status_code=e.status_code,
                     )
-                    if retry_count <= max_retries:
-                        await asyncio.sleep(wait_time)
-                        continue
-
-                # Other HTTP errors - don't retry
-                logger.error("ai_request_http_error", status_code=e.response.status_code)
-                break
+                    break
+                if retry_count <= max_retries:
+                    await asyncio.sleep(wait_time)
 
         # All retries failed
         ai_request_counter.labels(dimension=dimension, status="failed").inc()

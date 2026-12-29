@@ -37,10 +37,15 @@ services:
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/1
 
-      # OpenRouter AI (replace with your actual key)
+      # AI provider: openrouter, anthropic or openai. Only the chosen one needs a key.
+      AI_PROVIDER: ${AI_PROVIDER:-openrouter}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-sk-or-v1-placeholder}
       OPENROUTER_BASE_URL: https://openrouter.ai/api/v1
-      OPENROUTER_MODEL: google/gemini-3.0-flash
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-google/gemini-3.0-flash}
 
       # Security
       SECRET_KEY: ${SECRET_KEY:-your-super-secret-key-change-in-production}

@@ -29,6 +29,7 @@ from app.api.v1.features.career_profile.schemas.ikigai import (
     IkigaiCompletionResponse,
     ProfessionScoreBreakdown,
 )
+from app.core.config import settings
 from app.db.models.user import User
 from app.api.v1.features.career_profile.services.ai_service import career_profile_ai_service
 from app.shared.cache import redis_client, cache_get_raw, cache_set_raw
@@ -831,7 +832,7 @@ class IkigaiService:
         dim_score_db = IkigaiDimensionScores(
             test_session_id=session.id,
             scores_data=dimension_scores_jsonb,
-            ai_model_used="gemini-1.5-flash",
+            ai_model_used=settings.ai_model[:50],
             total_api_calls=len(dim_order),
         )
         self.db.add(dim_score_db)
