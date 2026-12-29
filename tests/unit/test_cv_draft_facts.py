@@ -99,3 +99,35 @@ def test_indonesian_graduation_phrases():
         assert check_draft(_req(), _draft(bad), {}).summary == "", bad
     good = "Mahasiswa S1 Statistika yang akan lulus pada Agustus 2026."
     assert check_draft(_req(), _draft(good), {}).summary == good
+
+
+REAL_SUMMARY_2 = (
+    "Mahasiswa S1 Statistika yang menargetkan posisi Data Analyst dengan pengalaman magang dalam membersihkan "
+    "12.000 baris data. Memiliki rekam jejak prestasi sebagai Juara 2 lomba analisis data nasional dan lulusan "
+    "terbaik program studi independen data science. Berkomitmen mengembangkan karier profesional dalam pengolahan "
+    "data dan analisis prediktif."
+)
+SOURCE_12000 = {**SENTIMEN, "activities": "Membersihkan 12.000 baris data.", "outcomes": "Juara 2 lomba."}
+
+
+def test_only_the_invented_sentence_is_removed():
+    out = check_draft(_req(activities=[SOURCE_12000]), _draft(REAL_SUMMARY_2), {})
+    assert out.summary == (
+        "Mahasiswa S1 Statistika yang menargetkan posisi Data Analyst dengan pengalaman magang dalam membersihkan "
+        "12.000 baris data. Berkomitmen mengembangkan karier profesional dalam pengolahan data dan analisis prediktif."
+    )
+    assert not any(q.id == "summary" for q in out.questions)
+
+
+def test_sentence_with_invented_number_is_removed_too():
+    text = ("Mahasiswa S1 Statistika yang mengolah 12.000 baris data. Berpengalaman 5 tahun di bidang data. "
+            "Berminat pada analisis data untuk bisnis.")
+    out = check_draft(_req(activities=[SOURCE_12000]), _draft(text), {})
+    assert out.summary == "Mahasiswa S1 Statistika yang mengolah 12.000 baris data. Berminat pada analisis data untuk bisnis."
+
+
+def test_summary_left_with_one_sentence_is_dropped_with_a_question():
+    out = check_draft(_req(), _draft(REAL_SUMMARY), {})
+    assert out.summary == ""
+    q = [q for q in out.questions if q.id == "summary"]
+    assert len(q) == 1 and "tidak dipakai" in q[0].question

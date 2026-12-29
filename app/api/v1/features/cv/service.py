@@ -52,6 +52,7 @@ GRADUATE_WORDS = re.compile(
 )
 # A fact ends at ";" or a new line, or at ".", "!" or "?" before a capital
 # letter or the end. "87.5%" and "dll. di" stay one fact.
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z])")
 FACT_END = re.compile(r";|\n+|[.!?](?=\s+[A-Z]|\s*$)")
 
 
@@ -130,11 +131,16 @@ def check_draft(req: CVDraftRequest, parsed: dict, usage: dict) -> CVDraftRespon
         + [_activity_source(a) for a in req.activities]
     )
     summary = _clean_text(parsed.get("summary"), 1200) or ""
-    if summary and unsupported_numbers(summary, all_source):
-        summary = ""
-    graduate_claim = bool(summary) and _still_studying(req) and GRADUATE_WORDS.search(summary) is not None
-    if graduate_claim:
-        summary = ""
+    # Remove only the sentences with an invented number or a graduate claim
+    # for a current student; keep the rest if it still reads as a summary.
+    studying = _still_studying(req)
+    sentences = [x for x in SENTENCE_END.split(summary) if x.strip()]
+    kept = [x for x in sentences
+            if not unsupported_numbers(x, all_source) and not (studying and GRADUATE_WORDS.search(x))]
+    summary_dropped = False
+    if len(kept) < len(sentences):
+        summary = " ".join(kept) if len(kept) >= 2 else ""
+        summary_dropped = summary == ""
 
     questions: list[CVQuestion] = []
     for q in parsed.get("questions") or []:
@@ -143,10 +149,10 @@ def check_draft(req: CVDraftRequest, parsed: dict, usage: dict) -> CVDraftRespon
         text = _clean_text(q.get("question"), MAX_BULLET_CHARS)
         if text:
             questions.append(CVQuestion(id=q["id"], question=text))
-    if graduate_claim:
+    if summary_dropped:
         questions.insert(0, CVQuestion(
             id="summary",
-            question="Ringkasan dari AI menyebutmu sudah lulus, jadi tidak dipakai. Tulis ringkasan singkat sebagai mahasiswa yang sedang menempuh studi.",
+            question="Ringkasan dari AI tidak dipakai karena memuat hal yang tidak ada di datamu. Tulis 2–3 kalimat tentang dirimu.",
         ))
     return CVDraftResponse(
         summary=summary, items=items, questions=questions[:MAX_QUESTIONS],
