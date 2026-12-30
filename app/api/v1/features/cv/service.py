@@ -45,6 +45,7 @@ Rules:
 - Do not add skills, tools, employers, titles, or achievements the user did not write.
 - "relevant" is true when the activity shows skills useful for the target position.
 - "summary": 2 to 4 sentences: the target position, the study program and level, the 1 or 2 strongest pieces of evidence from the activities, and the career direction. It is the text at the top of the CV: write it as phrases without a subject (no "I", no "you", no "saya", no "Anda"), and never a comment about the user's evidence or data (not "Bukti terkuat ...", not "strongest evidence", not "Arah karier ..."). Use id "summary" for a question about the summary.
+- The summary states facts and lets the reader judge. Name what was done, with its number or tool, and stop there: no praise or skill level ("strong background", "expertise", "impactful", "berpengalaman luas", "ahli"), no purpose or benefit ("untuk mendukung pengambilan keputusan"), no kind of tool or field the user did not name.
 - Education "ongoing": true means the user is still studying. Call them a student ("mahasiswa" / "student"), never "lulusan", "alumni", "fresh graduate", or "graduate". You may say when they expect to graduate (the "graduation" month). Only call the user a graduate when "ongoing" is false.
 """
 

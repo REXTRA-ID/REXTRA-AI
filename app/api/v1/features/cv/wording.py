@@ -8,12 +8,12 @@ import re
 
 _PREFIXES = ("menge", "meng", "meny", "mem", "men", "me", "penge", "peng", "peny", "pem", "pen", "per", "pe",
              "ber", "ter", "di", "ke", "se")
-_SUFFIXES = ("kannya", "annya", "kan", "nya", "an", "i", "ing", "ed", "es", "s", "d")
+_SUFFIXES = ("kannya", "annya", "kan", "nya", "an", "i", "ing", "ship", "ed", "es", "s", "d")
 _MIN_STEM = 4
 
 # Connecting words and plain verbs of doing: they add no fact.
 _NEUTRAL = set("""
-digunakan dipakai yang dan atau di ke dari dengan untuk pada dalam oleh sebagai serta hingga sampai secara lalu kemudian agar bagi
+digunakan dipakai yang dan atau di ke kepada dari dengan bersama untuk pada dalam oleh sebagai serta hingga sampai secara lalu kemudian agar bagi
 para sebuah setiap antara tentang terhadap berdasarkan melalui menggunakan memakai termasuk selama saat ketika
 adalah merupakan menjadi telah sudah juga ini itu tersebut dapat lebih total sebanyak sekitar berupa
 membuat menyusun membangun menulis mengerjakan melakukan menghasilkan menyajikan menyelesaikan meraih
@@ -31,6 +31,17 @@ _CLAIMS = set("""
 meningkatkan menurunkan mempercepat mengoptimalkan mengefisienkan menghemat memaksimalkan memimpin mengepalai mengelola
 increased improved reduced decreased accelerated optimized saved maximized led headed managed boosted
 """.split())
+
+# Chatty words and their formal forms: the formal one adds no fact.
+_SAME = [
+    {"nelpon", "nelfon", "telpon", "telfon", "telepon", "menelepon", "menelpon", "menghubungi"},
+    {"temen", "temenan", "teman", "rekan"},
+    {"duit", "uang", "dana"},
+]
+
+# For every prompt that asks for a rewrite: what new_words() refuses.
+OWN_WORDS_RULE = """- A suggestion is thrown away when it has a noun, verb or adjective that the user's text does not have. Reuse the user's own words, only in their formal form; do not swap them for synonyms. Stop where the user's facts stop: no ending that says what it was for ("untuk mendukung ...", "guna meningkatkan ...", "to ensure ..."), no "secara efektif", no wider group than the user named.
+"""
 
 # A rewrite is printed in the CV, so it must not talk to the user.
 _ADVICE = re.compile(
@@ -66,6 +77,9 @@ def new_words(output: str, source: str) -> list[str]:
     unless that verb is itself a claim.
     """
     known = set(_words(source))
+    for same in _SAME:
+        if known & same:
+            known |= same
     missing: list[str] = []
     for i, w in enumerate(_words(output)):
         if (i == 0 and w not in _CLAIMS) or w in _NEUTRAL or w in known or w in missing:

@@ -13,6 +13,7 @@ from app.api.v1.features.cv.llm import LLM
 from app.api.v1.features.cv.schemas import ActivityReviewRequest, CVFinding, CVScoreResponse
 from app.api.v1.features.cv.score import MAX_ISSUE_CHARS, safe_suggestion
 from app.api.v1.features.cv.service import ask_json, clean_text, parse_object
+from app.api.v1.features.cv.wording import OWN_WORDS_RULE
 
 # The longest text the Portofolio form accepts.
 MAX_FIELD_CHARS = 1000
@@ -31,7 +32,7 @@ Report a field only when a recruiter could not use it. Text that is merely impro
 - Write "suggestion" in the language of that field: a full replacement for the whole field that keeps every fact in it, starts each sentence with an active verb without "saya", is built from the user's own words, and is about as short as the original. Never put advice or a request inside it.
 - Use ONLY facts in this data. Never add a number, tool, result, quality, or purpose that is not written there.
 - If the text needs a fact that is not in the data, leave "suggestion" empty and ask for that fact in "issue".
-"""
+""" + OWN_WORDS_RULE
 
 
 def build_activity_messages(req: ActivityReviewRequest) -> list[dict]:

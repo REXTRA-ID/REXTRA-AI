@@ -20,7 +20,7 @@ from app.api.v1.features.cv.service import (
     parse_object,
     still_studying,
 )
-from app.api.v1.features.cv.wording import SUMMARY_WORDS, is_advice, new_words
+from app.api.v1.features.cv.wording import OWN_WORDS_RULE, SUMMARY_WORDS, is_advice, new_words
 
 MAX_FINDINGS = 5
 MAX_ISSUE_CHARS = 300
@@ -40,7 +40,7 @@ Report only problems that would make a recruiter doubt or skip the text. Text th
 - Use ONLY facts in this data. In a bullet, use only facts from that item's own "original" and "bullets". Never add a number, tool, result, quality, or purpose that is not written there.
 - If the text needs a fact that is not in the data, such as a result or a number of participants, leave "suggestion" empty and ask for that fact in "issue".
 - Education "ongoing" true means the user is still a student: never call them "lulusan", "alumni", "fresh graduate", or "graduate".
-"""
+""" + OWN_WORDS_RULE
 
 
 def build_score_messages(req: CVScoreRequest) -> list[dict]:

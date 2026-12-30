@@ -43,3 +43,25 @@ def test_advice_is_not_cv_text():
     assert is_advice("Membangun model regresi, namun sebutkan alat atau library Python yang kamu gunakan.")
     assert is_advice("Dihadiri [jumlah] peserta")
     assert not is_advice("Menyusun survei kepuasan mahasiswa")
+
+
+# Portofolio text is often chatty; a faithful rewrite uses the formal word.
+SPONSOR = "Koordinator Sponsor aku ngurusin sponsor gitu, nelpon sama kirim proposal ke 12 toko"
+
+
+@pytest.mark.parametrize("text,source", [
+    ("Menghubungi dan mengirimkan proposal sponsorship kepada 12 toko", SPONSOR),
+    ("Mengurus sponsor dengan menelepon dan mengirim proposal kepada 12 toko", SPONSOR),
+    ("Mengumpulkan dana bersama teman", "ngumpulin duit bareng temen"),
+])
+def test_formal_words_for_chatty_ones_are_not_new(text, source):
+    assert new_words(text, source) == []
+
+
+@pytest.mark.parametrize("text,word", [
+    ("Mengirim proposal dan bernegosiasi dengan 12 toko", "bernegosiasi"),
+    ("Mengirim proposal kepada 12 toko mitra", "mitra"),
+    ("Mengirim proposal kepada 12 toko dan mengumpulkan dana", "dana"),
+])
+def test_chatty_text_does_not_open_the_door_to_claims(text, word):
+    assert word in new_words(text, SPONSOR)

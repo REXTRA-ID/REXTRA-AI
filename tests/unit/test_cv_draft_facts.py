@@ -160,3 +160,11 @@ def test_prompt_rules_for_the_wording():
     for rule in ('no "you"', "Never split", "Translate", "never a comment about the user's evidence"):
         assert rule in text, rule
     assert "Translate" not in build_messages(_req())[0]["content"]
+
+
+def test_every_prompt_forbids_an_added_purpose():
+    from app.api.v1.features.cv.activity import ACTIVITY_PROMPT
+    from app.api.v1.features.cv.score import SCORE_PROMPT
+    from app.api.v1.features.cv.wording import OWN_WORDS_RULE
+    assert OWN_WORDS_RULE in SCORE_PROMPT and OWN_WORDS_RULE in ACTIVITY_PROMPT
+    assert "strong background" in SYSTEM_PROMPT and "pengambilan keputusan" in SYSTEM_PROMPT
