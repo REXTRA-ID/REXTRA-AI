@@ -1,6 +1,7 @@
 import uuid
-from sqlalchemy import Column, Boolean, Text, text
+from sqlalchemy import Column, Boolean, Date, Text, text
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import deferred
 from app.db.base import Base
 
 class User(Base):
@@ -19,6 +20,10 @@ class User(Base):
     is_verified = Column(Boolean, server_default=text("false"), nullable=False)
     phone_number = Column(Text, nullable=False)
     role = Column(Text, server_default=text("'USER'"), nullable=False)
+
+    # Deferred: read only for the AI age check, so other requests keep working
+    # when the Go migration has not run yet.
+    birth_date = deferred(Column(Date, nullable=True))
 
     # Kolom lain tidak ada: tabel users milik backend Go (user_entity.go).
 

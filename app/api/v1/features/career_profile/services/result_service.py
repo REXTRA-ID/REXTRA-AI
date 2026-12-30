@@ -8,6 +8,7 @@ from app.api.v1.features.career_profile.models.riasec import RIASECResult, RIASE
 from app.api.v1.features.career_profile.models.result import CareerRecommendation, FitCheckResult
 from app.api.v1.features.career_profile.models.ikigai import IkigaiCandidateProfession
 from app.api.v1.features.career_profile.services.fit_check_classifier import build_fit_check_explanation
+from app.core.age import ai_access
 from app.api.v1.features.career_profile.services.personality_service import PersonalityService
 from app.api.v1.features.career_profile.services.user_career_profile_service import UserCareerProfileService
 from app.api.v1.features.career_profile.repositories.profession_repo import ProfessionRepository
@@ -323,12 +324,16 @@ class ResultService:
 
         # === PERBAIKAN TEMUAN 3: Gunakan get_redis_client (async-compatible), bukan redis_client sync ===
         redis_client = get_redis_client()
-        about_code = await PersonalityService.get_personality_about_text(
-            riasec_code=code_obj.riasec_code,
-            riasec_title=code_obj.riasec_title,
-            riasec_description=code_obj.riasec_description or "",
-            redis_client=redis_client,
-        )
+        if ai_access(user.birth_date) == "allowed":
+            about_code = await PersonalityService.get_personality_about_text(
+                riasec_code=code_obj.riasec_code,
+                riasec_title=code_obj.riasec_title,
+                riasec_description=code_obj.riasec_description or "",
+                redis_client=redis_client,
+            )
+        else:
+            # RIASEC is open to every age, the AI provider is not: REXTRA's own text.
+            about_code = code_obj.riasec_description or ""
 
         # === PERBAIKAN TEMUAN 6: Tambah 5 field dari riasec_codes ===
         # Kolom ini sudah ada di DB dan di model RIASECCode yang diperbaiki (Temuan 7)

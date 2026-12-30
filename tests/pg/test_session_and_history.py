@@ -1,10 +1,11 @@
 """Session resume/cancel, personality after free RIASEC, history scoped to the caller."""
+from datetime import date, timedelta
 from unittest.mock import AsyncMock
 
 import pytest
 from fastapi import HTTPException
 
-from app.api.v1.features.career_profile.models.riasec import RIASECResult
+from app.api.v1.features.career_profile.models.riasec import RIASECCode, RIASECResult
 from app.api.v1.features.career_profile.services import result_service
 from app.api.v1.features.career_profile.services.result_service import ResultService
 from app.api.v1.features.career_profile.services.session_service import SessionService
@@ -123,13 +124,19 @@ def test_conflict_includes_test_goal(db, make_user):
     )
 
 
-async def test_personality_result_after_free_riasec(db, make_user, monkeypatch):
+@pytest.mark.parametrize("born,want", [
+    (date(2000, 1, 2), "teks AI"),
+    (date.today() - timedelta(days=17 * 365), "Teks REXTRA."),
+    (None, "Teks REXTRA."),
+])
+async def test_personality_result_after_free_riasec(db, make_user, monkeypatch, born, want):
+    """Open to every age, but only adults get the text written by the AI."""
+    ask_ai = AsyncMock(return_value="teks AI")
     monkeypatch.setattr(result_service, "get_redis_client", lambda: None)
-    monkeypatch.setattr(
-        result_service.PersonalityService, "get_personality_about_text",
-        AsyncMock(return_value="tentang kode"),
-    )
+    monkeypatch.setattr(result_service.PersonalityService, "get_personality_about_text", ask_ai)
     user = make_user()
+    user.birth_date = born
+    db.get(RIASECCode, 1).riasec_description = "Teks REXTRA."
     started = _start(db, user)
     session = SessionService(db).get_session_by_token(started["session_token"])
     _finish_riasec(db, session)
@@ -137,6 +144,8 @@ async def test_personality_result_after_free_riasec(db, make_user, monkeypatch):
     result = await ResultService(db).get_personality_result(started["session_token"], user)
 
     assert result["riasec_code"] == "IRC"
+    assert result["about_code"] == want
+    assert ask_ai.await_count == (want == "teks AI")
 
 
 async def test_personality_result_before_riasec_is_400(db, make_user):

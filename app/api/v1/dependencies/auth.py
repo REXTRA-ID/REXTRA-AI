@@ -3,6 +3,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 import jwt
+from app.core.age import ai_access
 from app.core.config import settings
 from app.db.session import get_db
 from app.db.models.user import User
@@ -120,4 +121,21 @@ async def require_active_membership(
     Untuk sekarang: semua user yang sudah lolos role check dianggap memiliki membership sah.
     """
     # TODO: Aktifkan pengecekan membership setelah nama tabel dikonfirmasi
+    return current_user
+
+
+AI_AGE_MESSAGES = {
+    "birth_date_required": "Isi tanggal lahirmu dulu untuk memakai fitur AI. Token tidak terpotong.",
+    "age_restricted": "Fitur AI hanya untuk usia 18 tahun ke atas. Token tidak terpotong.",
+}
+
+
+async def require_ai_age(current_user: User = Depends(require_active_membership)) -> User:
+    """For routes that may call the AI provider; runs before any token is charged."""
+    access = ai_access(current_user.birth_date)
+    if access != "allowed":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"error": access, "message": AI_AGE_MESSAGES[access]},
+        )
     return current_user
