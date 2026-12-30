@@ -18,11 +18,12 @@ class Settings(BaseSettings):
     # Brief RIASEC halaman 65 & 102: nilai 1800 (30 menit)
     DB_POOL_RECYCLE: int = 1800
 
-    # Redis
-    REDIS_URL: str
+    # Redis. Empty: generated texts are kept in Postgres and rate limits in
+    # memory, which is right for a single instance.
+    REDIS_URL: str = ""
 
     # Celery
-    CELERY_BROKER_URL: str
+    CELERY_BROKER_URL: str = ""
 
     # AI provider: which one answers every AI feature. Only its own key is needed.
     AI_PROVIDER: Literal["openrouter", "anthropic", "openai", "gemini"] = "openrouter"

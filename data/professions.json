@@ -1,0 +1,3237 @@
+{
+ "professions": [
+  {
+   "id": 10,
+   "slug": "mobile-android-developer",
+   "name": "Mobile Android Developer",
+   "image_url": null,
+   "main_category_id": 1,
+   "sub_category_id": 3,
+   "riasec_code_id": 1,
+   "about_description": "Mobile Android Developer membangun aplikasi native Android menggunakan Kotlin dan Jetpack. Mereka memastikan aplikasi berjalan mulus di ratusan jenis perangkat Android, performant, dan memberikan pengalaman pengguna yang konsisten di berbagai ukuran layar.",
+   "riasec_description": "Profil R (Realistic) cocok karena pekerjaan ini sangat hands-on: coding, debugging di device nyata, mengoptimalkan performa yang terasa langsung oleh pengguna di perangkat fisik."
+  },
+  {
+   "id": 11,
+   "slug": "mobile-ios-developer",
+   "name": "Mobile iOS Developer",
+   "image_url": null,
+   "main_category_id": 1,
+   "sub_category_id": 3,
+   "riasec_code_id": 1,
+   "about_description": "Mobile iOS Developer membangun aplikasi native iOS menggunakan Swift dan SwiftUI. Mereka bekerja di ekosistem Apple yang ketat dengan standar kualitas tinggi, memastikan aplikasi berjalan optimal di iPhone dan iPad dengan pengalaman yang terasa premium.",
+   "riasec_description": "Profil R cocok karena pengembangan iOS sangat teknis dan hands-on — dari coding Swift hingga profiling di Xcode dan testing langsung di device fisik Apple."
+  },
+  {
+   "id": 12,
+   "slug": "flutter-mobile-developer",
+   "name": "Flutter Mobile Developer",
+   "image_url": null,
+   "main_category_id": 1,
+   "sub_category_id": 3,
+   "riasec_code_id": 10,
+   "about_description": "Flutter Mobile Developer membangun aplikasi cross-platform menggunakan Flutter dan Dart yang berjalan di Android, iOS, dan Web dari satu codebase. Pilihan populer di startup yang ingin ship lebih cepat tanpa mengorbankan performa atau tampilan.",
+   "riasec_description": "Profil RI cocok karena Flutter dev perlu hands-on engineering yang kuat (Realistic) sekaligus investigasi performa rendering dan state management yang kompleks (Investigative)."
+  },
+  {
+   "id": 13,
+   "slug": "security-engineer",
+   "name": "Security Engineer",
+   "image_url": null,
+   "main_category_id": 1,
+   "sub_category_id": 6,
+   "riasec_code_id": 15,
+   "about_description": "Security Engineer melindungi sistem dan data perusahaan dari ancaman siber. Mereka melakukan penetration testing, security review kode, dan membangun tooling untuk mendeteksi serta merespons insiden keamanan sebelum berdampak ke pengguna.",
+   "riasec_description": "Profil IR cocok karena security engineering membutuhkan investigasi mendalam (Investigative) terhadap celah keamanan sekaligus implementasi teknis nyata dari sistem pertahanan (Realistic)."
+  },
+  {
+   "id": 18,
+   "slug": "product-uiux-designer",
+   "name": "Product UI/UX Designer",
+   "image_url": null,
+   "main_category_id": 4,
+   "sub_category_id": 23,
+   "riasec_code_id": 3,
+   "about_description": "Product UI/UX Designer merancang antarmuka dan pengalaman pengguna untuk produk digital. Mereka menggabungkan riset pengguna, desain visual, dan prototipe interaktif untuk memastikan setiap touchpoint di produk terasa intuitif, konsisten, dan menyenangkan.",
+   "riasec_description": "Profil A (Artistic) sangat cocok karena UI/UX designer adalah pekerjaan kreatif yang membutuhkan sense estetika tajam, kemampuan berpikir desain yang kuat, dan ekspresi visual yang orisinal."
+  },
+  {
+   "id": 19,
+   "slug": "ux-researcher",
+   "name": "UX Researcher",
+   "image_url": null,
+   "main_category_id": 4,
+   "sub_category_id": 25,
+   "riasec_code_id": 12,
+   "about_description": "UX Researcher menggali pemahaman mendalam tentang pengguna — siapa mereka, apa yang mereka butuhkan, dan bagaimana mereka berinteraksi dengan produk. Insight mereka menjadi fondasi keputusan desain dan produk yang tepat sasaran.",
+   "riasec_description": "Profil IA (Investigative-Artistic) cocok karena UX researcher melakukan investigasi ilmiah (Investigative) untuk memahami perilaku manusia, lalu mengkomunikasikan temuannya dengan cara yang persuasif dan mudah dipahami (Artistic)."
+  },
+  {
+   "id": 20,
+   "slug": "visual-brand-designer",
+   "name": "Visual & Brand Designer",
+   "image_url": null,
+   "main_category_id": 4,
+   "sub_category_id": 24,
+   "riasec_code_id": 3,
+   "about_description": "Visual & Brand Designer membangun identitas visual yang kuat dan konsisten untuk produk dan perusahaan digital. Dari logo dan color palette hingga ilustrasi dan marketing assets — mereka memastikan brand berbicara dengan satu suara yang memorable.",
+   "riasec_description": "Profil A (Artistic) paling cocok karena ini adalah peran kreatif murni yang bergantung pada ekspresi visual, sense estetika yang kuat, dan kemampuan bercerita melalui gambar dan warna."
+  },
+  {
+   "id": 21,
+   "slug": "digital-motion-designer",
+   "name": "Digital Motion Designer",
+   "image_url": null,
+   "main_category_id": 4,
+   "sub_category_id": 24,
+   "riasec_code_id": 19,
+   "about_description": "Digital Motion Designer menciptakan animasi, motion graphics, dan video pendek untuk platform digital. Dari onboarding animation di aplikasi mobile hingga explainer video produk — mereka menghidupkan brand dan cerita melalui gerakan yang purposeful.",
+   "riasec_description": "Profil AI (Artistic-Investigative) cocok karena motion designer membutuhkan ekspresi kreatif yang kuat (Artistic) sekaligus pemahaman teknis tentang prinsip animasi, timing, dan tools (Investigative)."
+  },
+  {
+   "id": 22,
+   "slug": "ux-writer-content-designer",
+   "name": "UX Writer / Content Designer",
+   "image_url": null,
+   "main_category_id": 4,
+   "sub_category_id": 26,
+   "riasec_code_id": 19,
+   "about_description": "UX Writer / Content Designer merancang teks dalam produk digital — dari button label dan error message hingga onboarding flow dan empty state. Mereka memastikan setiap kata di produk membantu pengguna mencapai tujuannya dengan mudah dan percaya diri.",
+   "riasec_description": "Profil AI (Artistic-Investigative) cocok karena UX writing membutuhkan keahlian menulis yang ekspresif dan empatik (Artistic) sekaligus investigasi mendalam tentang perilaku pengguna dan konteks penggunaan (Investigative)."
+  },
+  {
+   "id": 23,
+   "slug": "digital-product-manager",
+   "name": "Digital Product Manager",
+   "image_url": null,
+   "main_category_id": 3,
+   "sub_category_id": 19,
+   "riasec_code_id": 5,
+   "about_description": "Digital Product Manager mendefinisikan visi, strategi, dan roadmap produk digital. Mereka menjadi titik temu antara engineering, design, dan bisnis — memastikan tim membangun produk yang tepat, untuk pengguna yang tepat, pada waktu yang tepat.",
+   "riasec_description": "Profil E (Enterprising) sangat cocok karena PM digital harus memimpin tanpa otoritas formal, mempengaruhi keputusan lintas tim, dan mengadvokasi visi produk kepada berbagai stakeholder."
+  },
+  {
+   "id": 24,
+   "slug": "product-growth-manager",
+   "name": "Product Growth Manager",
+   "image_url": null,
+   "main_category_id": 3,
+   "sub_category_id": 20,
+   "riasec_code_id": 28,
+   "about_description": "Product Growth Manager fokus pada satu hal: membuat produk tumbuh. Mereka mengelola funnel akuisisi hingga retensi, merancang eksperimen, dan mengeksekusi growth loop yang membuat pengguna baru terus datang dan pengguna lama terus kembali.",
+   "riasec_description": "Profil EC (Enterprising-Conventional) cocok karena growth manager membutuhkan ambisi dan semangat untuk mengeksekusi (Enterprising) sekaligus pendekatan sistematis dan data-driven yang terstruktur (Conventional)."
+  },
+  {
+   "id": 25,
+   "slug": "technical-product-manager",
+   "name": "Technical Product Manager",
+   "image_url": null,
+   "main_category_id": 3,
+   "sub_category_id": 19,
+   "riasec_code_id": 29,
+   "about_description": "Technical Product Manager mengelola produk yang sangat teknis — platform, API, developer tools, atau infrastruktur produk. Mereka membutuhkan pemahaman engineering yang dalam untuk berkomunikasi efektif dengan tim teknis dan mengambil keputusan yang mempertimbangkan kompleksitas implementasi.",
+   "riasec_description": "Profil EI (Enterprising-Investigative) cocok karena Technical PM harus memimpin dan mempengaruhi tim (Enterprising) sekaligus menginvestigasi dan memahami kedalaman teknis produk yang mereka kelola (Investigative)."
+  },
+  {
+   "id": 26,
+   "slug": "edtech-learning-designer",
+   "name": "EdTech Learning Designer",
+   "image_url": null,
+   "main_category_id": 3,
+   "sub_category_id": 19,
+   "riasec_code_id": 22,
+   "about_description": "EdTech Learning Designer merancang pengalaman belajar digital yang efektif dan engaging. Mereka menggabungkan prinsip pedagogi, instructional design, dan UX untuk membangun kurikulum dan konten yang benar-benar membantu learner mencapai tujuan belajarnya.",
+   "riasec_description": "Profil SA (Social-Artistic) sangat cocok karena learning designer perlu kepedulian mendalam terhadap perkembangan orang lain (Social) sekaligus kreativitas dalam merancang pengalaman belajar yang menarik (Artistic)."
+  },
+  {
+   "id": 27,
+   "slug": "product-operations-manager",
+   "name": "Product Operations Manager",
+   "image_url": null,
+   "main_category_id": 3,
+   "sub_category_id": 21,
+   "riasec_code_id": 33,
+   "about_description": "Product Operations Manager memastikan mesin product development berjalan efisien — dari ritme sprint, tooling, dokumentasi, hingga proses pengambilan keputusan lintas tim. Mereka adalah enabler tersembunyi yang membuat PM lain bisa fokus pada hal yang paling penting.",
+   "riasec_description": "Profil CE (Conventional-Enterprising) cocok karena Product Ops membutuhkan kecintaan pada sistem dan prosedur yang terstruktur (Conventional) sekaligus proaktif dalam mengidentifikasi dan menyelesaikan hambatan operasional (Enterprising)."
+  },
+  {
+   "id": 28,
+   "slug": "technical-developer-advocate",
+   "name": "Technical Developer Advocate",
+   "image_url": null,
+   "main_category_id": 1,
+   "sub_category_id": 1,
+   "riasec_code_id": 4,
+   "about_description": "Technical Developer Advocate menjadi jembatan antara perusahaan teknologi dengan komunitas developer. Mereka membuat developer jatuh cinta dengan produk melalui konten teknis, demo, workshop, dan kehadiran aktif di komunitas — sambil membawa feedback developer kembali ke tim produk.",
+   "riasec_description": "Profil S (Social) cocok karena Developer Advocate adalah tentang membangun hubungan, membantu developer sukses, dan menciptakan komunitas yang saling mendukung di sekitar produk teknologi."
+  },
+  {
+   "id": 29,
+   "slug": "technical-documentation-engineer",
+   "name": "Technical Documentation Engineer",
+   "image_url": null,
+   "main_category_id": 1,
+   "sub_category_id": 1,
+   "riasec_code_id": 33,
+   "about_description": "Technical Documentation Engineer membuat dokumentasi yang memungkinkan developer dan pengguna memahami produk teknologi secara mandiri. Dokumentasi yang baik adalah multiplier — satu artikel bisa menggantikan ribuan pertanyaan support.",
+   "riasec_description": "Profil CE cocok karena Technical Writer membutuhkan ketelitian dan struktur (Conventional) sekaligus inisiatif untuk mencari dan mendokumentasikan pengetahuan yang tersebar (Enterprising)."
+  },
+  {
+   "id": 30,
+   "slug": "digital-marketing-manager",
+   "name": "Digital Marketing Manager",
+   "image_url": null,
+   "main_category_id": 5,
+   "sub_category_id": 1,
+   "riasec_code_id": 31,
+   "about_description": "Digital Marketing Manager merancang dan mengeksekusi strategi marketing digital yang mendorong awareness, akuisisi, dan retensi pengguna. Mereka mengelola seluruh channel digital — dari SEO dan content hingga paid ads dan email.",
+   "riasec_description": "Profil ES cocok karena Digital Marketing Manager harus punya ambisi growth (Enterprising) sekaligus kemampuan memahami psikologi audiens (Social)."
+  },
+  {
+   "id": 31,
+   "slug": "seo-content-strategist",
+   "name": "SEO & Content Strategist",
+   "image_url": null,
+   "main_category_id": 5,
+   "sub_category_id": 1,
+   "riasec_code_id": 12,
+   "about_description": "SEO & Content Strategist membangun kehadiran organik produk digital melalui konten berkualitas tinggi. Mereka menggabungkan analisis data keyword, pemahaman algoritma Google, dan kemampuan storytelling untuk mendatangkan traffic yang tepat sasaran.",
+   "riasec_description": "Profil IA cocok karena SEO content strategist perlu investigasi data (Investigative) sekaligus kreativitas dalam menciptakan konten yang menarik (Artistic)."
+  },
+  {
+   "id": 32,
+   "slug": "growth-marketing-analyst",
+   "name": "Growth Marketing Analyst",
+   "image_url": null,
+   "main_category_id": 5,
+   "sub_category_id": 1,
+   "riasec_code_id": 13,
+   "about_description": "Growth Marketing Analyst menganalisis data marketing untuk menemukan peluang pertumbuhan. Mereka mengukur efektivitas setiap channel, membangun attribution model, dan memberikan rekomendasi berbasis data untuk mengoptimalkan pengeluaran marketing.",
+   "riasec_description": "Profil IC cocok karena growth analyst membutuhkan investigasi mendalam ke dalam data (Investigative) sekaligus kecermatan dalam membangun model yang akurat (Conventional)."
+  },
+  {
+   "id": 33,
+   "slug": "technology-sales-engineer",
+   "name": "Technology Sales Engineer",
+   "image_url": null,
+   "main_category_id": 6,
+   "sub_category_id": 1,
+   "riasec_code_id": 28,
+   "about_description": "Technology Sales Engineer menggabungkan keahlian teknis dengan kemampuan penjualan untuk memenangkan deal enterprise. Mereka melakukan demo produk, menjawab technical objection, dan memastikan prospek yakin bahwa solusi teknis menjawab masalah mereka.",
+   "riasec_description": "Profil EC cocok karena Sales Engineer harus punya drive komersial untuk closing deal (Enterprising) sekaligus keteraturan teknis dalam mendokumentasikan solusi (Conventional)."
+  },
+  {
+   "id": 34,
+   "slug": "tech-startup-founder-cto",
+   "name": "Tech Startup Founder / CTO",
+   "image_url": null,
+   "main_category_id": 6,
+   "sub_category_id": 1,
+   "riasec_code_id": 31,
+   "about_description": "Tech Startup Founder atau CTO memimpin visi teknis dan strategi produk sebuah startup dari ideasi hingga scale. Mereka bertanggung jawab atas keputusan arsitektur, membangun tim engineering, dan memastikan produk bisa memenangkan pasar.",
+   "riasec_description": "Profil ES cocok karena founder/CTO harus punya jiwa entrepreneurial (Enterprising) sekaligus kemampuan membangun dan memimpin tim (Social)."
+  },
+  {
+   "id": 35,
+   "slug": "business-development-manager-tech",
+   "name": "Business Development Manager (Tech)",
+   "image_url": null,
+   "main_category_id": 6,
+   "sub_category_id": 1,
+   "riasec_code_id": 5,
+   "about_description": "Business Development Manager di perusahaan teknologi membangun kemitraan strategis yang mempercepat pertumbuhan. Dari integrasi API dengan partner ekosistem hingga deal distribusi enterprise — mereka membuka pintu yang tidak bisa dibuka tim sales biasa.",
+   "riasec_description": "Profil E (Enterprising) cocok karena BizDev adalah tentang memimpin negosiasi, mengidentifikasi peluang, dan menggerakkan deal yang mengubah trajectory bisnis."
+  },
+  {
+   "id": 36,
+   "slug": "technical-project-manager",
+   "name": "Technical Project Manager",
+   "image_url": null,
+   "main_category_id": 3,
+   "sub_category_id": 21,
+   "riasec_code_id": 24,
+   "about_description": "Technical Project Manager memastikan proyek teknologi selesai tepat waktu, sesuai scope, dan dalam budget. Mereka mengelola dependency antar tim, menghilangkan blocker, dan menjaga semua stakeholder tetap aligned.",
+   "riasec_description": "Profil SE cocok karena Technical PM harus pandai membangun kepercayaan lintas tim (Social) sekaligus proaktif dan berorientasi hasil dalam mengeksekusi proyek (Enterprising)."
+  },
+  {
+   "id": 37,
+   "slug": "security-operations-analyst",
+   "name": "Security Operations Analyst",
+   "image_url": null,
+   "main_category_id": 1,
+   "sub_category_id": 6,
+   "riasec_code_id": 35,
+   "about_description": "Security Operations Analyst memantau, mendeteksi, dan merespons ancaman keamanan secara real-time dari Security Operations Center (SOC). Mereka adalah garda depan pertahanan siber yang memastikan tidak ada insiden keamanan yang lolos.",
+   "riasec_description": "Profil CR cocok karena SOC analyst bekerja dengan prosedur yang sangat terstruktur (Conventional) sambil melakukan respons teknis nyata terhadap ancaman (Realistic)."
+  },
+  {
+   "id": 4,
+   "slug": "backend-engineer",
+   "name": "Backend Engineer",
+   "image_url": null,
+   "main_category_id": 1,
+   "sub_category_id": 1,
+   "riasec_code_id": 10,
+   "about_description": "Backend Engineer membangun dan memelihara sistem sisi server — API, logika bisnis, database, dan integrasi layanan. Mereka adalah fondasi teknis yang memungkinkan produk digital berjalan cepat, aman, dan scalable untuk jutaan pengguna.",
+   "riasec_description": "Profesi ini cocok untuk tipe RI (Realistic-Investigative) karena menggabungkan pekerjaan hands-on teknis dengan analisis mendalam terhadap arsitektur dan performa sistem."
+  },
+  {
+   "id": 5,
+   "slug": "cloud-infrastructure-engineer",
+   "name": "Cloud Infrastructure Engineer",
+   "image_url": null,
+   "main_category_id": 1,
+   "sub_category_id": 11,
+   "riasec_code_id": 1,
+   "about_description": "Cloud Infrastructure Engineer mengelola dan mengoptimalkan seluruh lapisan infrastruktur cloud — dari compute dan storage hingga networking dan security. Mereka memastikan sistem produksi berjalan reliabel, efisien biaya, dan siap scale kapanpun dibutuhkan.",
+   "riasec_description": "Profesi ini cocok untuk tipe R (Realistic) karena pekerjaan sangat hands-on: mengelola server, jaringan, dan sistem nyata yang berjalan di cloud meskipun secara virtual."
+  },
+  {
+   "id": 6,
+   "slug": "devops-platform-engineer",
+   "name": "DevOps Platform Engineer",
+   "image_url": null,
+   "main_category_id": 1,
+   "sub_category_id": 4,
+   "riasec_code_id": 8,
+   "about_description": "DevOps Platform Engineer membangun dan memelihara platform internal yang memungkinkan tim engineering bekerja lebih cepat dan reliabel. Mereka mengelola CI/CD pipeline, developer tooling, dan standar deployment agar setiap rilis ke produksi aman dan konsisten.",
+   "riasec_description": "Profil RC (Realistic-Conventional) cocok karena pekerjaan ini menggabungkan implementasi teknis hands-on dengan penerapan standar dan prosedur yang ketat untuk deployment dan operasi sistem."
+  },
+  {
+   "id": 7,
+   "slug": "backend-systems-architect",
+   "name": "Backend Systems Architect",
+   "image_url": null,
+   "main_category_id": 1,
+   "sub_category_id": 1,
+   "riasec_code_id": 15,
+   "about_description": "Backend Systems Architect merancang arsitektur sistem backend yang kompleks — menentukan bagaimana service berkomunikasi, data mengalir, dan sistem tetap resilient di skala besar. Mereka adalah technical leader yang keputusannya berdampak jangka panjang.",
+   "riasec_description": "Profil IR (Investigative-Realistic) cocok karena peran ini membutuhkan investigasi mendalam terhadap trade-off teknis sekaligus implementasi nyata dari arsitektur yang dirancang."
+  },
+  {
+   "id": 8,
+   "slug": "site-reliability-engineer",
+   "name": "Site Reliability Engineer",
+   "image_url": null,
+   "main_category_id": 1,
+   "sub_category_id": 4,
+   "riasec_code_id": 10,
+   "about_description": "Site Reliability Engineer (SRE) menggabungkan software engineering dengan operasi sistem untuk memastikan produk berjalan reliabel di skala besar. Mereka mendefinisikan SLO, mengelola error budget, dan membangun sistem yang self-healing.",
+   "riasec_description": "Profil RI cocok karena SRE melakukan pekerjaan hands-on engineering yang intens (Realistic) sekaligus investigasi mendalam terhadap pola kegagalan sistem dan cara pencegahannya (Investigative)."
+  },
+  {
+   "id": 9,
+   "slug": "web-backend-developer",
+   "name": "Web Backend Developer",
+   "image_url": null,
+   "main_category_id": 1,
+   "sub_category_id": 1,
+   "riasec_code_id": 10,
+   "about_description": "Web Backend Developer membangun logika server-side untuk aplikasi web — dari autentikasi dan otorisasi hingga integrasi payment gateway dan notifikasi. Mereka bekerja erat dengan frontend developer untuk memastikan API yang dihasilkan mudah dikonsumsi.",
+   "riasec_description": "Profil RI cocok karena developer backend web melakukan implementasi teknis nyata (Realistic) sekaligus perlu berpikir analitis dalam merancang alur data dan keamanan sistem (Investigative)."
+  }
+ ],
+ "skills": [
+  {
+   "id": 334,
+   "name": "Python"
+  },
+  {
+   "id": 335,
+   "name": "Golang"
+  },
+  {
+   "id": 336,
+   "name": "Node.js"
+  },
+  {
+   "id": 337,
+   "name": "Java Spring Boot"
+  },
+  {
+   "id": 338,
+   "name": "PostgreSQL"
+  },
+  {
+   "id": 339,
+   "name": "MySQL"
+  },
+  {
+   "id": 340,
+   "name": "Redis"
+  },
+  {
+   "id": 341,
+   "name": "REST API Design"
+  },
+  {
+   "id": 342,
+   "name": "gRPC"
+  },
+  {
+   "id": 343,
+   "name": "Microservices"
+  },
+  {
+   "id": 344,
+   "name": "System Design"
+  },
+  {
+   "id": 345,
+   "name": "Docker"
+  },
+  {
+   "id": 346,
+   "name": "Kubernetes"
+  },
+  {
+   "id": 347,
+   "name": "Terraform"
+  },
+  {
+   "id": 348,
+   "name": "AWS"
+  },
+  {
+   "id": 349,
+   "name": "GCP"
+  },
+  {
+   "id": 350,
+   "name": "Linux Administration"
+  },
+  {
+   "id": 351,
+   "name": "CI/CD Pipeline"
+  },
+  {
+   "id": 352,
+   "name": "Bash Scripting"
+  },
+  {
+   "id": 353,
+   "name": "Monitoring & Observability"
+  },
+  {
+   "id": 354,
+   "name": "Message Queue (Kafka/RabbitMQ)"
+  },
+  {
+   "id": 355,
+   "name": "Database Optimization"
+  },
+  {
+   "id": 356,
+   "name": "Git & Version Control"
+  },
+  {
+   "id": 357,
+   "name": "Agile / Scrum"
+  },
+  {
+   "id": 358,
+   "name": "Code Review"
+  },
+  {
+   "id": 384,
+   "name": "User Research"
+  },
+  {
+   "id": 385,
+   "name": "Usability Testing"
+  },
+  {
+   "id": 386,
+   "name": "Wireframing & Prototyping"
+  },
+  {
+   "id": 387,
+   "name": "Design System"
+  },
+  {
+   "id": 388,
+   "name": "Interaction Design"
+  },
+  {
+   "id": 389,
+   "name": "Visual Design"
+  },
+  {
+   "id": 390,
+   "name": "Motion Design"
+  },
+  {
+   "id": 391,
+   "name": "Brand Identity Design"
+  },
+  {
+   "id": 392,
+   "name": "Typography"
+  },
+  {
+   "id": 393,
+   "name": "UX Writing"
+  },
+  {
+   "id": 394,
+   "name": "Product Strategy"
+  },
+  {
+   "id": 395,
+   "name": "Product Roadmap"
+  },
+  {
+   "id": 396,
+   "name": "User Story Writing"
+  },
+  {
+   "id": 397,
+   "name": "A/B Testing"
+  },
+  {
+   "id": 398,
+   "name": "Growth Hacking"
+  },
+  {
+   "id": 399,
+   "name": "Conversion Rate Optimization"
+  },
+  {
+   "id": 400,
+   "name": "Product Analytics"
+  },
+  {
+   "id": 401,
+   "name": "Stakeholder Management"
+  },
+  {
+   "id": 402,
+   "name": "Market Research"
+  },
+  {
+   "id": 403,
+   "name": "Competitor Analysis"
+  },
+  {
+   "id": 404,
+   "name": "SEO"
+  },
+  {
+   "id": 405,
+   "name": "Content Marketing"
+  },
+  {
+   "id": 406,
+   "name": "Copywriting"
+  },
+  {
+   "id": 407,
+   "name": "Social Media Marketing"
+  },
+  {
+   "id": 408,
+   "name": "Email Marketing"
+  },
+  {
+   "id": 409,
+   "name": "Paid Ads (Meta/Google)"
+  },
+  {
+   "id": 410,
+   "name": "Marketing Analytics"
+  },
+  {
+   "id": 411,
+   "name": "Technical Writing"
+  },
+  {
+   "id": 412,
+   "name": "API Documentation"
+  },
+  {
+   "id": 413,
+   "name": "Public Speaking"
+  },
+  {
+   "id": 414,
+   "name": "Community Building"
+  },
+  {
+   "id": 415,
+   "name": "Developer Relations"
+  },
+  {
+   "id": 416,
+   "name": "B2B Sales"
+  },
+  {
+   "id": 417,
+   "name": "Solution Selling"
+  },
+  {
+   "id": 418,
+   "name": "CRM Management"
+  },
+  {
+   "id": 419,
+   "name": "Business Development"
+  },
+  {
+   "id": 420,
+   "name": "Partnership Management"
+  },
+  {
+   "id": 421,
+   "name": "Financial Modeling"
+  },
+  {
+   "id": 422,
+   "name": "Fundraising & Investor Relations"
+  },
+  {
+   "id": 423,
+   "name": "Project Management"
+  },
+  {
+   "id": 424,
+   "name": "Risk Management"
+  }
+ ],
+ "tools": [
+  {
+   "id": 301,
+   "name": "VS Code"
+  },
+  {
+   "id": 302,
+   "name": "Postman"
+  },
+  {
+   "id": 303,
+   "name": "DataGrip"
+  },
+  {
+   "id": 304,
+   "name": "IntelliJ IDEA"
+  },
+  {
+   "id": 305,
+   "name": "GitHub Actions"
+  },
+  {
+   "id": 306,
+   "name": "GitLab CI"
+  },
+  {
+   "id": 307,
+   "name": "Jenkins"
+  },
+  {
+   "id": 308,
+   "name": "AWS Console"
+  },
+  {
+   "id": 309,
+   "name": "GCP Console"
+  },
+  {
+   "id": 310,
+   "name": "Terraform Cloud"
+  },
+  {
+   "id": 311,
+   "name": "Grafana"
+  },
+  {
+   "id": 312,
+   "name": "Prometheus"
+  },
+  {
+   "id": 313,
+   "name": "Datadog"
+  },
+  {
+   "id": 314,
+   "name": "Sentry"
+  },
+  {
+   "id": 315,
+   "name": "Notion"
+  },
+  {
+   "id": 316,
+   "name": "Jira"
+  },
+  {
+   "id": 317,
+   "name": "Confluence"
+  },
+  {
+   "id": 318,
+   "name": "Slack"
+  },
+  {
+   "id": 319,
+   "name": "PagerDuty"
+  },
+  {
+   "id": 320,
+   "name": "k9s (Kubernetes CLI)"
+  },
+  {
+   "id": 341,
+   "name": "Miro"
+  },
+  {
+   "id": 342,
+   "name": "Maze"
+  },
+  {
+   "id": 343,
+   "name": "Hotjar"
+  },
+  {
+   "id": 344,
+   "name": "Mixpanel"
+  },
+  {
+   "id": 345,
+   "name": "Productboard"
+  },
+  {
+   "id": 346,
+   "name": "Linear"
+  },
+  {
+   "id": 347,
+   "name": "Framer"
+  },
+  {
+   "id": 348,
+   "name": "Adobe XD"
+  },
+  {
+   "id": 349,
+   "name": "Adobe Illustrator"
+  },
+  {
+   "id": 350,
+   "name": "Adobe Photoshop"
+  },
+  {
+   "id": 351,
+   "name": "Adobe After Effects"
+  },
+  {
+   "id": 352,
+   "name": "Lottie Files"
+  },
+  {
+   "id": 353,
+   "name": "Google Analytics 4"
+  },
+  {
+   "id": 354,
+   "name": "FullStory"
+  },
+  {
+   "id": 355,
+   "name": "Dovetail"
+  },
+  {
+   "id": 356,
+   "name": "Coda"
+  },
+  {
+   "id": 357,
+   "name": "Airtable"
+  },
+  {
+   "id": 358,
+   "name": "Intercom"
+  },
+  {
+   "id": 359,
+   "name": "Typeform"
+  },
+  {
+   "id": 360,
+   "name": "Notion AI"
+  },
+  {
+   "id": 361,
+   "name": "SEMrush"
+  },
+  {
+   "id": 362,
+   "name": "Ahrefs"
+  },
+  {
+   "id": 363,
+   "name": "HubSpot"
+  },
+  {
+   "id": 364,
+   "name": "Mailchimp"
+  },
+  {
+   "id": 365,
+   "name": "Meta Ads Manager"
+  },
+  {
+   "id": 366,
+   "name": "Google Ads"
+  },
+  {
+   "id": 367,
+   "name": "Buffer"
+  },
+  {
+   "id": 368,
+   "name": "Readme.io"
+  },
+  {
+   "id": 369,
+   "name": "GitBook"
+  },
+  {
+   "id": 370,
+   "name": "Loom"
+  },
+  {
+   "id": 371,
+   "name": "StreamYard"
+  },
+  {
+   "id": 372,
+   "name": "Discord"
+  },
+  {
+   "id": 373,
+   "name": "Salesforce"
+  },
+  {
+   "id": 374,
+   "name": "Pipedrive"
+  },
+  {
+   "id": 375,
+   "name": "Apollo.io"
+  },
+  {
+   "id": 376,
+   "name": "Zoom"
+  },
+  {
+   "id": 377,
+   "name": "Pitch"
+  },
+  {
+   "id": 378,
+   "name": "Canva"
+  },
+  {
+   "id": 379,
+   "name": "ClickUp"
+  },
+  {
+   "id": 380,
+   "name": "Asana"
+  }
+ ],
+ "profession_activities": [
+  {
+   "id": 100,
+   "profession_id": 18,
+   "description": "Berkolaborasi dengan engineer untuk memastikan implementasi sesuai desain",
+   "sort_order": 4
+  },
+  {
+   "id": 101,
+   "profession_id": 18,
+   "description": "Melakukan design critique dan iterasi berdasarkan feedback pengguna dan data",
+   "sort_order": 5
+  },
+  {
+   "id": 102,
+   "profession_id": 18,
+   "description": "Mendefinisikan design guidelines dan accessibility standard untuk produk",
+   "sort_order": 6
+  },
+  {
+   "id": 103,
+   "profession_id": 19,
+   "description": "Merancang dan menjalankan studi riset kualitatif (wawancara mendalam, focus group)",
+   "sort_order": 1
+  },
+  {
+   "id": 104,
+   "profession_id": 19,
+   "description": "Menganalisis data perilaku pengguna dari Hotjar, FullStory, dan analytics platform",
+   "sort_order": 2
+  },
+  {
+   "id": 105,
+   "profession_id": 19,
+   "description": "Melakukan usability testing dan mengidentifikasi pain point di alur pengguna",
+   "sort_order": 3
+  },
+  {
+   "id": 106,
+   "profession_id": 19,
+   "description": "Menyusun research report dan mempresentasikan insight kepada tim produk dan bisnis",
+   "sort_order": 4
+  },
+  {
+   "id": 107,
+   "profession_id": 19,
+   "description": "Membangun dan mengelola user panel untuk riset yang berkelanjutan",
+   "sort_order": 5
+  },
+  {
+   "id": 108,
+   "profession_id": 19,
+   "description": "Berkolaborasi dengan designer untuk menerjemahkan insight riset ke keputusan desain",
+   "sort_order": 6
+  },
+  {
+   "id": 109,
+   "profession_id": 20,
+   "description": "Merancang brand identity: logo, color system, typography, dan brand guidelines",
+   "sort_order": 1
+  },
+  {
+   "id": 110,
+   "profession_id": 20,
+   "description": "Membuat visual assets untuk campaign marketing digital dan social media",
+   "sort_order": 2
+  },
+  {
+   "id": 111,
+   "profession_id": 20,
+   "description": "Mendesain ilustrasi dan icon set yang konsisten dengan brand personality",
+   "sort_order": 3
+  },
+  {
+   "id": 112,
+   "profession_id": 20,
+   "description": "Berkolaborasi dengan marketing team untuk memastikan eksekusi visual on-brand",
+   "sort_order": 4
+  },
+  {
+   "id": 113,
+   "profession_id": 20,
+   "description": "Membangun visual style guide yang bisa digunakan oleh tim secara mandiri",
+   "sort_order": 5
+  },
+  {
+   "id": 114,
+   "profession_id": 20,
+   "description": "Melakukan visual QA sebelum assets dipublish ke channel digital",
+   "sort_order": 6
+  },
+  {
+   "id": 115,
+   "profession_id": 21,
+   "description": "Membuat UI animation dan micro-interaction menggunakan After Effects dan Lottie",
+   "sort_order": 1
+  },
+  {
+   "id": 116,
+   "profession_id": 21,
+   "description": "Memproduksi explainer video dan motion infographic untuk kampanye marketing",
+   "sort_order": 2
+  },
+  {
+   "id": 117,
+   "profession_id": 21,
+   "description": "Berkolaborasi dengan UI designer untuk mengimplementasikan motion language produk",
+   "sort_order": 3
+  },
+  {
+   "id": 118,
+   "profession_id": 21,
+   "description": "Mengeksport animasi ke format yang optimal untuk web (Lottie JSON, WebM, GIF)",
+   "sort_order": 4
+  },
+  {
+   "id": 119,
+   "profession_id": 21,
+   "description": "Membuat storyboard dan animatic sebelum produksi animasi penuh",
+   "sort_order": 5
+  },
+  {
+   "id": 120,
+   "profession_id": 21,
+   "description": "Mengelola asset library animasi yang reusable untuk tim desain",
+   "sort_order": 6
+  },
+  {
+   "id": 121,
+   "profession_id": 22,
+   "description": "Menulis dan menyempurnakan microcopy untuk semua touchpoint di produk digital",
+   "sort_order": 1
+  },
+  {
+   "id": 122,
+   "profession_id": 22,
+   "description": "Membangun content guidelines dan tone of voice yang konsisten dengan brand",
+   "sort_order": 2
+  },
+  {
+   "id": 123,
+   "profession_id": 22,
+   "description": "Berkolaborasi dengan designer untuk memastikan teks dan visual saling mendukung",
+   "sort_order": 3
+  },
+  {
+   "id": 124,
+   "profession_id": 22,
+   "description": "Melakukan user testing untuk memvalidasi apakah teks mudah dipahami pengguna",
+   "sort_order": 4
+  },
+  {
+   "id": 125,
+   "profession_id": 22,
+   "description": "Mengelola content inventory dan memastikan konsistensi terminologi di seluruh produk",
+   "sort_order": 5
+  },
+  {
+   "id": 126,
+   "profession_id": 22,
+   "description": "Berkontribusi pada design system sebagai pemilik komponen teks dan pattern library",
+   "sort_order": 6
+  },
+  {
+   "id": 127,
+   "profession_id": 23,
+   "description": "Mendefinisikan product vision, strategy, dan OKR yang selaras dengan tujuan bisnis",
+   "sort_order": 1
+  },
+  {
+   "id": 128,
+   "profession_id": 23,
+   "description": "Mengelola dan memprioritaskan product backlog berdasarkan value dan effort",
+   "sort_order": 2
+  },
+  {
+   "id": 129,
+   "profession_id": 23,
+   "description": "Melakukan discovery dengan user research dan data untuk memvalidasi arah produk",
+   "sort_order": 3
+  },
+  {
+   "id": 130,
+   "profession_id": 23,
+   "description": "Berkolaborasi dengan engineering dan design untuk memastikan eksekusi yang tepat",
+   "sort_order": 4
+  },
+  {
+   "id": 131,
+   "profession_id": 23,
+   "description": "Mengkomunikasikan roadmap dan progress kepada stakeholder eksekutif secara berkala",
+   "sort_order": 5
+  },
+  {
+   "id": 132,
+   "profession_id": 23,
+   "description": "Menganalisis metrik produk dan menentukan langkah iterasi berdasarkan data",
+   "sort_order": 6
+  },
+  {
+   "id": 133,
+   "profession_id": 24,
+   "description": "Merancang dan menjalankan eksperimen growth (A/B test, multivariate test) secara sistematis",
+   "sort_order": 1
+  },
+  {
+   "id": 134,
+   "profession_id": 24,
+   "description": "Menganalisis funnel konversi dan mengidentifikasi friction point yang menghambat aktivasi",
+   "sort_order": 2
+  },
+  {
+   "id": 135,
+   "profession_id": 24,
+   "description": "Berkolaborasi dengan engineering untuk membangun fitur yang mendorong viral dan referral",
+   "sort_order": 3
+  },
+  {
+   "id": 136,
+   "profession_id": 24,
+   "description": "Mengelola product onboarding agar pengguna baru mencapai AHA moment secepat mungkin",
+   "sort_order": 4
+  },
+  {
+   "id": 137,
+   "profession_id": 24,
+   "description": "Memonitor North Star Metric dan leading indicator yang menunjukkan kesehatan growth",
+   "sort_order": 5
+  },
+  {
+   "id": 138,
+   "profession_id": 24,
+   "description": "Berkoordinasi dengan marketing untuk mengoptimalkan paid dan organic acquisition channel",
+   "sort_order": 6
+  },
+  {
+   "id": 139,
+   "profession_id": 25,
+   "description": "Mendefinisikan roadmap untuk platform atau API yang digunakan developer internal/eksternal",
+   "sort_order": 1
+  },
+  {
+   "id": 140,
+   "profession_id": 25,
+   "description": "Berkolaborasi langsung dengan arsitek dan senior engineer dalam keputusan teknis besar",
+   "sort_order": 2
+  },
+  {
+   "id": 141,
+   "profession_id": 25,
+   "description": "Menulis PRD yang menyertakan spesifikasi teknis dan acceptance criteria yang detail",
+   "sort_order": 3
+  },
+  {
+   "id": 142,
+   "profession_id": 25,
+   "description": "Mengelola trade-off antara technical debt, fitur baru, dan stabilitas sistem",
+   "sort_order": 4
+  },
+  {
+   "id": 143,
+   "profession_id": 25,
+   "description": "Mengkomunikasikan kompleksitas teknis kepada stakeholder bisnis dengan cara yang mudah dipahami",
+   "sort_order": 5
+  },
+  {
+   "id": 144,
+   "profession_id": 25,
+   "description": "Memimpin inisiatif platform migration atau refactoring besar lintas tim",
+   "sort_order": 6
+  },
+  {
+   "id": 145,
+   "profession_id": 26,
+   "description": "Merancang kurikulum pembelajaran digital berdasarkan learning objectives yang terukur",
+   "sort_order": 1
+  },
+  {
+   "id": 146,
+   "profession_id": 26,
+   "description": "Membuat konten pembelajaran: video script, quiz interaktif, dan case study",
+   "sort_order": 2
+  },
+  {
+   "id": 147,
+   "profession_id": 26,
+   "description": "Melakukan learner research untuk memahami kebutuhan dan pain point pengguna platform",
+   "sort_order": 3
+  },
+  {
+   "id": 148,
+   "profession_id": 26,
+   "description": "Berkolaborasi dengan subject matter expert untuk memastikan akurasi dan relevansi konten",
+   "sort_order": 4
+  },
+  {
+   "id": 149,
+   "profession_id": 26,
+   "description": "Menganalisis learning analytics untuk mengidentifikasi konten yang perlu diperbaiki",
+   "sort_order": 5
+  },
+  {
+   "id": 150,
+   "profession_id": 26,
+   "description": "Mendesain assessment dan certification yang valid mengukur kompetensi learner",
+   "sort_order": 6
+  },
+  {
+   "id": 151,
+   "profession_id": 27,
+   "description": "Merancang dan mengoptimalkan proses product development agar lebih efisien dan konsisten",
+   "sort_order": 1
+  },
+  {
+   "id": 152,
+   "profession_id": 27,
+   "description": "Mengelola tooling dan template yang digunakan seluruh tim PM",
+   "sort_order": 2
+  },
+  {
+   "id": 153,
+   "profession_id": 27,
+   "description": "Membangun dan memelihara product wiki dan knowledge base yang dapat diandalkan",
+   "sort_order": 3
+  },
+  {
+   "id": 154,
+   "profession_id": 27,
+   "description": "Menganalisis data velocity dan efisiensi tim untuk mengidentifikasi bottleneck",
+   "sort_order": 4
+  },
+  {
+   "id": 155,
+   "profession_id": 27,
+   "description": "Memfasilitasi retrospective dan quarterly business review untuk continuous improvement",
+   "sort_order": 5
+  },
+  {
+   "id": 156,
+   "profession_id": 27,
+   "description": "Menjadi jembatan komunikasi antara product team dengan stakeholder internal",
+   "sort_order": 6
+  },
+  {
+   "id": 157,
+   "profession_id": 28,
+   "description": "Membuat konten teknis: artikel, tutorial, video, dan sample code untuk membantu developer",
+   "sort_order": 1
+  },
+  {
+   "id": 158,
+   "profession_id": 28,
+   "description": "Berbicara di konferensi dan meetup teknis untuk mempresentasikan produk dan use case",
+   "sort_order": 2
+  },
+  {
+   "id": 159,
+   "profession_id": 28,
+   "description": "Membangun dan mengelola komunitas developer di Discord, forum, atau GitHub Discussions",
+   "sort_order": 3
+  },
+  {
+   "id": 160,
+   "profession_id": 28,
+   "description": "Mengumpulkan feedback developer dan mengadvokasi kebutuhan mereka ke tim produk",
+   "sort_order": 4
+  },
+  {
+   "id": 161,
+   "profession_id": 28,
+   "description": "Membuat dan memelihara dokumentasi, quickstart guide, dan contoh integrasi",
+   "sort_order": 5
+  },
+  {
+   "id": 162,
+   "profession_id": 28,
+   "description": "Mengelola program early adopter dan beta tester untuk fitur baru",
+   "sort_order": 6
+  },
+  {
+   "id": 163,
+   "profession_id": 29,
+   "description": "Menulis dan memelihara API reference documentation yang akurat dan mudah dipahami",
+   "sort_order": 1
+  },
+  {
+   "id": 164,
+   "profession_id": 29,
+   "description": "Membuat getting started guide, tutorial, dan how-to artikel untuk berbagai level pengguna",
+   "sort_order": 2
+  },
+  {
+   "id": 165,
+   "profession_id": 29,
+   "description": "Berkolaborasi dengan engineer untuk memastikan akurasi dokumentasi teknis",
+   "sort_order": 3
+  },
+  {
+   "id": 166,
+   "profession_id": 29,
+   "description": "Mengelola dokumentasi menggunakan docs-as-code workflow (Markdown, Git, CI/CD)",
+   "sort_order": 4
+  },
+  {
+   "id": 167,
+   "profession_id": 29,
+   "description": "Menganalisis feedback pengguna untuk menemukan gap dokumentasi",
+   "sort_order": 5
+  },
+  {
+   "id": 168,
+   "profession_id": 29,
+   "description": "Membangun information architecture yang intuitif untuk developer portal",
+   "sort_order": 6
+  },
+  {
+   "id": 169,
+   "profession_id": 30,
+   "description": "Merancang strategi marketing digital multi-channel yang terintegrasi",
+   "sort_order": 1
+  },
+  {
+   "id": 170,
+   "profession_id": 30,
+   "description": "Mengelola campaign paid ads di Google, Meta, dan TikTok dengan efisiensi ROAS",
+   "sort_order": 2
+  },
+  {
+   "id": 171,
+   "profession_id": 30,
+   "description": "Memimpin content strategy dan SEO untuk meningkatkan organic traffic",
+   "sort_order": 3
+  },
+  {
+   "id": 172,
+   "profession_id": 30,
+   "description": "Menganalisis marketing funnel dan mengoptimalkan conversion di setiap tahap",
+   "sort_order": 4
+  },
+  {
+   "id": 173,
+   "profession_id": 30,
+   "description": "Mengelola marketing budget dan alokasi ke channel paling efektif",
+   "sort_order": 5
+  },
+  {
+   "id": 174,
+   "profession_id": 30,
+   "description": "Berkolaborasi dengan product dan sales untuk campaign go-to-market",
+   "sort_order": 6
+  },
+  {
+   "id": 175,
+   "profession_id": 31,
+   "description": "Melakukan keyword research dan gap analysis untuk menemukan peluang konten organik",
+   "sort_order": 1
+  },
+  {
+   "id": 176,
+   "profession_id": 31,
+   "description": "Membuat content strategy dan editorial calendar selaras dengan funnel marketing",
+   "sort_order": 2
+  },
+  {
+   "id": 177,
+   "profession_id": 31,
+   "description": "Mengoptimalkan on-page SEO: meta tag, heading structure, internal linking, dan schema",
+   "sort_order": 3
+  },
+  {
+   "id": 178,
+   "profession_id": 31,
+   "description": "Menganalisis performa konten di Google Search Console",
+   "sort_order": 4
+  },
+  {
+   "id": 179,
+   "profession_id": 31,
+   "description": "Membangun backlink strategy melalui digital PR dan content partnership",
+   "sort_order": 5
+  },
+  {
+   "id": 180,
+   "profession_id": 31,
+   "description": "Berkolaborasi dengan tim produk untuk mengoptimalkan technical SEO di platform",
+   "sort_order": 6
+  },
+  {
+   "id": 181,
+   "profession_id": 32,
+   "description": "Membangun marketing attribution model untuk mengukur kontribusi setiap channel",
+   "sort_order": 1
+  },
+  {
+   "id": 182,
+   "profession_id": 32,
+   "description": "Menganalisis customer acquisition cost (CAC) dan lifetime value (LTV) per segmen",
+   "sort_order": 2
+  },
+  {
+   "id": 183,
+   "profession_id": 32,
+   "description": "Membuat dashboard marketing performance untuk pengambilan keputusan CMO",
+   "sort_order": 3
+  },
+  {
+   "id": 184,
+   "profession_id": 32,
+   "description": "Melakukan cohort analysis untuk memahami pola retensi pelanggan dari berbagai source",
+   "sort_order": 4
+  },
+  {
+   "id": 185,
+   "profession_id": 32,
+   "description": "Menganalisis hasil A/B test campaign marketing secara statistik",
+   "sort_order": 5
+  },
+  {
+   "id": 186,
+   "profession_id": 32,
+   "description": "Berkolaborasi dengan tim paid ads untuk mengoptimalkan bidding strategy berbasis data",
+   "sort_order": 6
+  },
+  {
+   "id": 187,
+   "profession_id": 33,
+   "description": "Melakukan technical discovery untuk memahami pain point dan kebutuhan teknis prospek",
+   "sort_order": 1
+  },
+  {
+   "id": 188,
+   "profession_id": 33,
+   "description": "Membangun dan mempresentasikan proof of concept yang relevan dengan use case klien",
+   "sort_order": 2
+  },
+  {
+   "id": 189,
+   "profession_id": 33,
+   "description": "Menjawab Request for Proposal (RFP) dan technical security questionnaire dari enterprise",
+   "sort_order": 3
+  },
+  {
+   "id": 190,
+   "profession_id": 33,
+   "description": "Berkolaborasi dengan account executive untuk strategi deal dan negosiasi teknis",
+   "sort_order": 4
+  },
+  {
+   "id": 191,
+   "profession_id": 33,
+   "description": "Memberikan training produk kepada tim teknis klien pasca closing",
+   "sort_order": 5
+  },
+  {
+   "id": 192,
+   "profession_id": 33,
+   "description": "Mengumpulkan feedback teknis dari prospek dan menyampaikannya ke tim produk",
+   "sort_order": 6
+  },
+  {
+   "id": 193,
+   "profession_id": 34,
+   "description": "Mendefinisikan technical vision dan arsitektur produk untuk mendukung strategi bisnis",
+   "sort_order": 1
+  },
+  {
+   "id": 194,
+   "profession_id": 34,
+   "description": "Merekrut, membangun, dan memimpin tim engineering dari ground up",
+   "sort_order": 2
+  },
+  {
+   "id": 19,
+   "profession_id": 4,
+   "description": "Merancang dan membangun REST API atau gRPC service yang performant dan maintainable",
+   "sort_order": 1
+  },
+  {
+   "id": 195,
+   "profession_id": 34,
+   "description": "Mengelola technical debt dan keseimbangan antara kecepatan dan kualitas",
+   "sort_order": 3
+  },
+  {
+   "id": 196,
+   "profession_id": 34,
+   "description": "Mempresentasikan roadmap teknis kepada investor dan board",
+   "sort_order": 4
+  },
+  {
+   "id": 197,
+   "profession_id": 34,
+   "description": "Membangun budaya engineering yang produktif dan high output",
+   "sort_order": 5
+  },
+  {
+   "id": 198,
+   "profession_id": 34,
+   "description": "Berkolaborasi dengan co-founder untuk memastikan visi produk dan bisnis selaras",
+   "sort_order": 6
+  },
+  {
+   "id": 199,
+   "profession_id": 35,
+   "description": "Mengidentifikasi dan mengevaluasi peluang kemitraan strategis yang menguntungkan kedua pihak",
+   "sort_order": 1
+  },
+  {
+   "id": 200,
+   "profession_id": 35,
+   "description": "Memimpin negosiasi term sheet dan kontrak kemitraan dengan perusahaan mitra",
+   "sort_order": 2
+  },
+  {
+   "id": 201,
+   "profession_id": 35,
+   "description": "Mengelola hubungan jangka panjang dengan partner dan memastikan mutual value terealisasi",
+   "sort_order": 3
+  },
+  {
+   "id": 202,
+   "profession_id": 35,
+   "description": "Berkolaborasi dengan tim produk untuk mendefinisikan integrasi teknis yang dibutuhkan",
+   "sort_order": 4
+  },
+  {
+   "id": 203,
+   "profession_id": 35,
+   "description": "Mempresentasikan peluang kemitraan kepada C-level dan board",
+   "sort_order": 5
+  },
+  {
+   "id": 204,
+   "profession_id": 35,
+   "description": "Membangun pipeline partnership dan tracking progress menggunakan CRM",
+   "sort_order": 6
+  },
+  {
+   "id": 20,
+   "profession_id": 4,
+   "description": "Mendesain skema database dan mengoptimalkan query untuk performa tinggi",
+   "sort_order": 2
+  },
+  {
+   "id": 205,
+   "profession_id": 36,
+   "description": "Membuat project plan, milestone, dan dependency map yang realistis",
+   "sort_order": 1
+  },
+  {
+   "id": 206,
+   "profession_id": 36,
+   "description": "Memfasilitasi daily standup, sprint planning, dan retrospective",
+   "sort_order": 2
+  },
+  {
+   "id": 207,
+   "profession_id": 36,
+   "description": "Mengidentifikasi dan mengelola risiko proyek sebelum menjadi blocking issue",
+   "sort_order": 3
+  },
+  {
+   "id": 208,
+   "profession_id": 36,
+   "description": "Mengkomunikasikan status proyek kepada stakeholder secara transparan",
+   "sort_order": 4
+  },
+  {
+   "id": 209,
+   "profession_id": 36,
+   "description": "Mengelola scope creep melalui proses change management yang ketat",
+   "sort_order": 5
+  },
+  {
+   "id": 210,
+   "profession_id": 36,
+   "description": "Berkoordinasi dengan vendor dan tim eksternal yang terlibat dalam proyek",
+   "sort_order": 6
+  },
+  {
+   "id": 211,
+   "profession_id": 37,
+   "description": "Memantau alert keamanan dari SIEM dan mengklasifikasikan severity setiap insiden",
+   "sort_order": 1
+  },
+  {
+   "id": 212,
+   "profession_id": 37,
+   "description": "Melakukan investigasi forensik digital untuk mengidentifikasi root cause insiden",
+   "sort_order": 2
+  },
+  {
+   "id": 213,
+   "profession_id": 37,
+   "description": "Menulis incident report dan mendokumentasikan timeline serangan",
+   "sort_order": 3
+  },
+  {
+   "id": 214,
+   "profession_id": 37,
+   "description": "Melakukan threat hunting proaktif untuk menemukan indikator kompromi tersembunyi",
+   "sort_order": 4
+  },
+  {
+   "id": 21,
+   "profession_id": 4,
+   "description": "Mengimplementasikan logika bisnis yang kompleks dengan test coverage yang memadai",
+   "sort_order": 3
+  },
+  {
+   "id": 215,
+   "profession_id": 37,
+   "description": "Mengembangkan detection rule berdasarkan threat intelligence terbaru",
+   "sort_order": 5
+  },
+  {
+   "id": 216,
+   "profession_id": 37,
+   "description": "Berkoordinasi dengan tim IT dan manajemen saat terjadi insiden keamanan besar",
+   "sort_order": 6
+  },
+  {
+   "id": 22,
+   "profession_id": 4,
+   "description": "Mereview kode rekan tim dan memastikan standar arsitektur diterapkan konsisten",
+   "sort_order": 4
+  },
+  {
+   "id": 23,
+   "profession_id": 4,
+   "description": "Mendiagnosis dan memperbaiki bug produksi termasuk memory leak dan race condition",
+   "sort_order": 5
+  },
+  {
+   "id": 24,
+   "profession_id": 4,
+   "description": "Berkolaborasi dengan frontend engineer untuk mendefinisikan kontrak API",
+   "sort_order": 6
+  },
+  {
+   "id": 25,
+   "profession_id": 5,
+   "description": "Merancang dan mengimplementasikan arsitektur cloud yang scalable dan cost-efficient",
+   "sort_order": 1
+  },
+  {
+   "id": 26,
+   "profession_id": 5,
+   "description": "Mengelola infrastructure as code menggunakan Terraform atau Pulumi",
+   "sort_order": 2
+  },
+  {
+   "id": 27,
+   "profession_id": 5,
+   "description": "Memantau kesehatan sistem dan merespons incident produksi dengan cepat",
+   "sort_order": 3
+  },
+  {
+   "id": 28,
+   "profession_id": 5,
+   "description": "Mengoptimalkan biaya cloud melalui right-sizing dan reserved instance management",
+   "sort_order": 4
+  },
+  {
+   "id": 29,
+   "profession_id": 5,
+   "description": "Mendesain disaster recovery plan dan menguji prosedur failover secara berkala",
+   "sort_order": 5
+  },
+  {
+   "id": 30,
+   "profession_id": 5,
+   "description": "Memastikan kepatuhan keamanan cloud sesuai standar SOC2 atau ISO 27001",
+   "sort_order": 6
+  },
+  {
+   "id": 31,
+   "profession_id": 6,
+   "description": "Membangun dan mengoptimalkan CI/CD pipeline untuk ratusan service di monorepo atau microservices",
+   "sort_order": 1
+  },
+  {
+   "id": 32,
+   "profession_id": 6,
+   "description": "Merancang internal developer platform yang mempercepat onboarding dan deployment tim engineering",
+   "sort_order": 2
+  },
+  {
+   "id": 33,
+   "profession_id": 6,
+   "description": "Menstandarisasi container image, deployment manifest, dan runbook operasional",
+   "sort_order": 3
+  },
+  {
+   "id": 34,
+   "profession_id": 6,
+   "description": "Mengelola secret management dan access control untuk environment produksi",
+   "sort_order": 4
+  },
+  {
+   "id": 35,
+   "profession_id": 6,
+   "description": "Melakukan post-mortem setelah incident dan mengimplementasikan perbaikan sistemik",
+   "sort_order": 5
+  },
+  {
+   "id": 36,
+   "profession_id": 6,
+   "description": "Berkolaborasi dengan security team untuk memastikan supply chain keamanan software",
+   "sort_order": 6
+  },
+  {
+   "id": 37,
+   "profession_id": 7,
+   "description": "Merancang arsitektur sistem untuk produk yang perlu scale ke puluhan juta pengguna",
+   "sort_order": 1
+  },
+  {
+   "id": 38,
+   "profession_id": 7,
+   "description": "Mendefinisikan architectural decision record (ADR) dan memastikan adopsi oleh tim",
+   "sort_order": 2
+  },
+  {
+   "id": 39,
+   "profession_id": 7,
+   "description": "Mengevaluasi dan memilih teknologi baru yang masuk dalam tech stack perusahaan",
+   "sort_order": 3
+  },
+  {
+   "id": 40,
+   "profession_id": 7,
+   "description": "Melakukan architecture review dan mentoring senior engineer dalam keputusan desain",
+   "sort_order": 4
+  },
+  {
+   "id": 41,
+   "profession_id": 7,
+   "description": "Merancang strategy untuk migrasi sistem legacy ke arsitektur modern",
+   "sort_order": 5
+  },
+  {
+   "id": 42,
+   "profession_id": 7,
+   "description": "Berkolaborasi dengan CTO dan VP Engineering untuk menyelaraskan arsitektur dengan strategi bisnis",
+   "sort_order": 6
+  },
+  {
+   "id": 43,
+   "profession_id": 8,
+   "description": "Mendefinisikan SLI, SLO, dan error budget untuk setiap critical service",
+   "sort_order": 1
+  },
+  {
+   "id": 44,
+   "profession_id": 8,
+   "description": "Membangun sistem monitoring, alerting, dan auto-remediation untuk produksi",
+   "sort_order": 2
+  },
+  {
+   "id": 45,
+   "profession_id": 8,
+   "description": "Melakukan chaos engineering untuk menemukan titik lemah sistem sebelum incident nyata",
+   "sort_order": 3
+  },
+  {
+   "id": 46,
+   "profession_id": 8,
+   "description": "Menulis runbook dan memimpin incident response ketika terjadi outage produksi",
+   "sort_order": 4
+  },
+  {
+   "id": 47,
+   "profession_id": 8,
+   "description": "Mengotomasi toil operasional yang berulang menggunakan scripting dan tooling internal",
+   "sort_order": 5
+  },
+  {
+   "id": 48,
+   "profession_id": 8,
+   "description": "Berkolaborasi dengan tim engineering untuk mereview arsitektur dari perspektif reliability",
+   "sort_order": 6
+  },
+  {
+   "id": 49,
+   "profession_id": 9,
+   "description": "Membangun endpoint API yang aman, terdokumentasi, dan mudah dikonsumsi frontend",
+   "sort_order": 1
+  },
+  {
+   "id": 50,
+   "profession_id": 9,
+   "description": "Mengimplementasikan sistem autentikasi dan otorisasi (OAuth2, JWT, RBAC)",
+   "sort_order": 2
+  },
+  {
+   "id": 51,
+   "profession_id": 9,
+   "description": "Mengintegrasikan layanan pihak ketiga seperti payment gateway, email, dan SMS",
+   "sort_order": 3
+  },
+  {
+   "id": 52,
+   "profession_id": 9,
+   "description": "Menulis unit test dan integration test untuk menjaga kualitas kode",
+   "sort_order": 4
+  },
+  {
+   "id": 53,
+   "profession_id": 9,
+   "description": "Mengoptimalkan query database dan menerapkan caching untuk halaman yang berat",
+   "sort_order": 5
+  },
+  {
+   "id": 54,
+   "profession_id": 9,
+   "description": "Mendokumentasikan API menggunakan OpenAPI/Swagger agar mudah digunakan tim frontend",
+   "sort_order": 6
+  },
+  {
+   "id": 55,
+   "profession_id": 10,
+   "description": "Mengembangkan fitur baru menggunakan Kotlin dan Android Jetpack Compose",
+   "sort_order": 1
+  },
+  {
+   "id": 56,
+   "profession_id": 10,
+   "description": "Mengintegrasikan REST API backend dan mengelola state aplikasi dengan ViewModel/Flow",
+   "sort_order": 2
+  },
+  {
+   "id": 57,
+   "profession_id": 10,
+   "description": "Mengoptimalkan performa aplikasi: startup time, rendering, dan memory usage",
+   "sort_order": 3
+  },
+  {
+   "id": 58,
+   "profession_id": 10,
+   "description": "Menulis unit test dan UI test dengan JUnit dan Espresso",
+   "sort_order": 4
+  },
+  {
+   "id": 59,
+   "profession_id": 10,
+   "description": "Memastikan kompatibilitas di berbagai versi Android dan ukuran layar",
+   "sort_order": 5
+  },
+  {
+   "id": 60,
+   "profession_id": 10,
+   "description": "Berkolaborasi dengan designer untuk mengimplementasikan design system yang konsisten",
+   "sort_order": 6
+  },
+  {
+   "id": 61,
+   "profession_id": 11,
+   "description": "Mengembangkan fitur baru menggunakan Swift dan SwiftUI atau UIKit",
+   "sort_order": 1
+  },
+  {
+   "id": 62,
+   "profession_id": 11,
+   "description": "Mengintegrasikan API backend dengan URLSession atau Alamofire",
+   "sort_order": 2
+  },
+  {
+   "id": 63,
+   "profession_id": 11,
+   "description": "Mengoptimalkan performa dan battery usage aplikasi menggunakan Xcode Instruments",
+   "sort_order": 3
+  },
+  {
+   "id": 64,
+   "profession_id": 11,
+   "description": "Memastikan aplikasi memenuhi guideline App Store Review sebelum submission",
+   "sort_order": 4
+  },
+  {
+   "id": 65,
+   "profession_id": 11,
+   "description": "Menulis unit test dan snapshot test dengan XCTest",
+   "sort_order": 5
+  },
+  {
+   "id": 66,
+   "profession_id": 11,
+   "description": "Berkolaborasi dengan backend team untuk mendefinisikan kontrak API dan data model",
+   "sort_order": 6
+  },
+  {
+   "id": 67,
+   "profession_id": 12,
+   "description": "Membangun UI responsif menggunakan Flutter Widget tree dan custom painter",
+   "sort_order": 1
+  },
+  {
+   "id": 68,
+   "profession_id": 12,
+   "description": "Mengelola state aplikasi menggunakan BLoC, Riverpod, atau Provider",
+   "sort_order": 2
+  },
+  {
+   "id": 69,
+   "profession_id": 12,
+   "description": "Mengintegrasikan native Android/iOS functionality melalui platform channel",
+   "sort_order": 3
+  },
+  {
+   "id": 70,
+   "profession_id": 12,
+   "description": "Mengoptimalkan performa rendering dan ukuran bundle aplikasi",
+   "sort_order": 4
+  },
+  {
+   "id": 71,
+   "profession_id": 12,
+   "description": "Menulis widget test dan integration test untuk alur kritis aplikasi",
+   "sort_order": 5
+  },
+  {
+   "id": 72,
+   "profession_id": 12,
+   "description": "Berkolaborasi dengan designer untuk mengimplementasikan design token dan component library",
+   "sort_order": 6
+  },
+  {
+   "id": 73,
+   "profession_id": 13,
+   "description": "Melakukan penetration testing dan vulnerability assessment pada aplikasi web dan mobile",
+   "sort_order": 1
+  },
+  {
+   "id": 74,
+   "profession_id": 13,
+   "description": "Mereview kode dari perspektif keamanan dan mengidentifikasi potensi OWASP Top 10",
+   "sort_order": 2
+  },
+  {
+   "id": 75,
+   "profession_id": 13,
+   "description": "Membangun dan mengelola SIEM untuk monitoring ancaman keamanan secara real-time",
+   "sort_order": 3
+  },
+  {
+   "id": 76,
+   "profession_id": 13,
+   "description": "Merancang security architecture dan memastikan enkripsi data at-rest dan in-transit",
+   "sort_order": 4
+  },
+  {
+   "id": 77,
+   "profession_id": 13,
+   "description": "Merespons dan memimpin investigasi insiden keamanan (security incident response)",
+   "sort_order": 5
+  },
+  {
+   "id": 78,
+   "profession_id": 13,
+   "description": "Mengedukasi tim engineering tentang secure coding practices dan threat modeling",
+   "sort_order": 6
+  },
+  {
+   "id": 97,
+   "profession_id": 18,
+   "description": "Melakukan user research melalui wawancara, survei, dan usability testing",
+   "sort_order": 1
+  },
+  {
+   "id": 98,
+   "profession_id": 18,
+   "description": "Membuat wireframe, user flow, dan high-fidelity prototype di Figma",
+   "sort_order": 2
+  },
+  {
+   "id": 99,
+   "profession_id": 18,
+   "description": "Membangun dan memelihara design system yang konsisten di seluruh produk",
+   "sort_order": 3
+  }
+ ],
+ "profession_skill_rels": [
+  {
+   "profession_id": 10,
+   "skill_id": 341,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 10,
+   "skill_id": 356,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 10,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 10,
+   "skill_id": 358,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 11,
+   "skill_id": 341,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 11,
+   "skill_id": 356,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 11,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 11,
+   "skill_id": 358,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 12,
+   "skill_id": 341,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 12,
+   "skill_id": 356,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 12,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 12,
+   "skill_id": 358,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 13,
+   "skill_id": 334,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 13,
+   "skill_id": 344,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 13,
+   "skill_id": 346,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 13,
+   "skill_id": 348,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 13,
+   "skill_id": 350,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 13,
+   "skill_id": 352,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 13,
+   "skill_id": 353,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 13,
+   "skill_id": 356,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 18,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 18,
+   "skill_id": 384,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 18,
+   "skill_id": 385,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 18,
+   "skill_id": 386,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 18,
+   "skill_id": 387,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 18,
+   "skill_id": 388,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 18,
+   "skill_id": 389,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 18,
+   "skill_id": 401,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 19,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 19,
+   "skill_id": 384,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 19,
+   "skill_id": 385,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 19,
+   "skill_id": 400,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 19,
+   "skill_id": 401,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 19,
+   "skill_id": 402,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 20,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 20,
+   "skill_id": 387,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 20,
+   "skill_id": 389,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 20,
+   "skill_id": 391,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 20,
+   "skill_id": 392,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 21,
+   "skill_id": 389,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 21,
+   "skill_id": 390,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 21,
+   "skill_id": 391,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 21,
+   "skill_id": 392,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 22,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 22,
+   "skill_id": 384,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 22,
+   "skill_id": 385,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 22,
+   "skill_id": 387,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 22,
+   "skill_id": 393,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 22,
+   "skill_id": 401,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 23,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 23,
+   "skill_id": 384,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 23,
+   "skill_id": 394,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 23,
+   "skill_id": 395,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 23,
+   "skill_id": 396,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 23,
+   "skill_id": 397,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 23,
+   "skill_id": 400,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 23,
+   "skill_id": 401,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 23,
+   "skill_id": 402,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 23,
+   "skill_id": 403,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 24,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 24,
+   "skill_id": 384,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 24,
+   "skill_id": 397,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 24,
+   "skill_id": 398,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 24,
+   "skill_id": 399,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 24,
+   "skill_id": 400,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 24,
+   "skill_id": 401,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 25,
+   "skill_id": 341,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 25,
+   "skill_id": 344,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 25,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 25,
+   "skill_id": 394,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 25,
+   "skill_id": 395,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 25,
+   "skill_id": 400,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 25,
+   "skill_id": 401,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 26,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 26,
+   "skill_id": 384,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 26,
+   "skill_id": 386,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 26,
+   "skill_id": 393,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 26,
+   "skill_id": 400,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 26,
+   "skill_id": 401,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 26,
+   "skill_id": 402,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 27,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 27,
+   "skill_id": 395,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 27,
+   "skill_id": 400,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 27,
+   "skill_id": 401,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 28,
+   "skill_id": 334,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 28,
+   "skill_id": 341,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 28,
+   "skill_id": 356,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 28,
+   "skill_id": 401,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 28,
+   "skill_id": 411,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 28,
+   "skill_id": 413,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 28,
+   "skill_id": 414,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 28,
+   "skill_id": 415,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 29,
+   "skill_id": 334,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 29,
+   "skill_id": 341,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 29,
+   "skill_id": 356,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 29,
+   "skill_id": 393,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 29,
+   "skill_id": 401,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 29,
+   "skill_id": 411,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 29,
+   "skill_id": 412,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 30,
+   "skill_id": 397,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 30,
+   "skill_id": 401,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 30,
+   "skill_id": 402,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 30,
+   "skill_id": 404,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 30,
+   "skill_id": 405,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 30,
+   "skill_id": 407,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 30,
+   "skill_id": 408,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 30,
+   "skill_id": 409,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 30,
+   "skill_id": 410,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 31,
+   "skill_id": 402,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 31,
+   "skill_id": 403,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 31,
+   "skill_id": 404,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 31,
+   "skill_id": 405,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 31,
+   "skill_id": 406,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 31,
+   "skill_id": 410,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 32,
+   "skill_id": 334,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 32,
+   "skill_id": 397,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 32,
+   "skill_id": 410,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 33,
+   "skill_id": 334,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 33,
+   "skill_id": 341,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 33,
+   "skill_id": 401,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 33,
+   "skill_id": 411,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 33,
+   "skill_id": 413,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 33,
+   "skill_id": 416,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 33,
+   "skill_id": 417,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 34,
+   "skill_id": 344,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 34,
+   "skill_id": 394,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 34,
+   "skill_id": 401,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 34,
+   "skill_id": 413,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 34,
+   "skill_id": 414,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 34,
+   "skill_id": 421,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 34,
+   "skill_id": 422,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 35,
+   "skill_id": 401,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 35,
+   "skill_id": 402,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 35,
+   "skill_id": 403,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 35,
+   "skill_id": 413,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 35,
+   "skill_id": 416,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 35,
+   "skill_id": 419,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 35,
+   "skill_id": 420,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 35,
+   "skill_id": 421,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 36,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 36,
+   "skill_id": 400,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 36,
+   "skill_id": 401,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 36,
+   "skill_id": 413,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 36,
+   "skill_id": 423,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 36,
+   "skill_id": 424,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 37,
+   "skill_id": 334,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 37,
+   "skill_id": 350,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 37,
+   "skill_id": 352,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 37,
+   "skill_id": 353,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 37,
+   "skill_id": 411,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 4,
+   "skill_id": 334,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 4,
+   "skill_id": 335,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 4,
+   "skill_id": 338,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 4,
+   "skill_id": 340,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 4,
+   "skill_id": 341,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 4,
+   "skill_id": 343,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 4,
+   "skill_id": 344,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 4,
+   "skill_id": 354,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 4,
+   "skill_id": 355,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 4,
+   "skill_id": 356,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 4,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 4,
+   "skill_id": 358,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 5,
+   "skill_id": 334,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 5,
+   "skill_id": 344,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 5,
+   "skill_id": 345,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 5,
+   "skill_id": 346,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 5,
+   "skill_id": 347,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 5,
+   "skill_id": 348,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 5,
+   "skill_id": 349,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 5,
+   "skill_id": 350,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 5,
+   "skill_id": 351,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 5,
+   "skill_id": 352,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 5,
+   "skill_id": 353,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 6,
+   "skill_id": 334,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 6,
+   "skill_id": 345,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 6,
+   "skill_id": 346,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 6,
+   "skill_id": 347,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 6,
+   "skill_id": 348,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 6,
+   "skill_id": 350,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 6,
+   "skill_id": 351,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 6,
+   "skill_id": 352,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 6,
+   "skill_id": 353,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 6,
+   "skill_id": 356,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 6,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 7,
+   "skill_id": 334,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 7,
+   "skill_id": 335,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 7,
+   "skill_id": 338,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 7,
+   "skill_id": 340,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 7,
+   "skill_id": 341,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 7,
+   "skill_id": 342,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 7,
+   "skill_id": 343,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 7,
+   "skill_id": 344,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 7,
+   "skill_id": 353,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 7,
+   "skill_id": 354,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 7,
+   "skill_id": 355,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 7,
+   "skill_id": 358,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 8,
+   "skill_id": 334,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 8,
+   "skill_id": 335,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 8,
+   "skill_id": 344,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 8,
+   "skill_id": 346,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 8,
+   "skill_id": 348,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 8,
+   "skill_id": 349,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 8,
+   "skill_id": 350,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 8,
+   "skill_id": 351,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 8,
+   "skill_id": 352,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 8,
+   "skill_id": 353,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 8,
+   "skill_id": 355,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 9,
+   "skill_id": 334,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 9,
+   "skill_id": 336,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 9,
+   "skill_id": 337,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 9,
+   "skill_id": 338,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 9,
+   "skill_id": 339,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 9,
+   "skill_id": 340,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 9,
+   "skill_id": 341,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 9,
+   "skill_id": 355,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 9,
+   "skill_id": 356,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 9,
+   "skill_id": 357,
+   "skill_type": "hard",
+   "priority": "wajib"
+  },
+  {
+   "profession_id": 9,
+   "skill_id": 358,
+   "skill_type": "hard",
+   "priority": "wajib"
+  }
+ ],
+ "profession_tool_rels": [],
+ "profession_career_paths": [],
+ "profession_market_insights": []
+}

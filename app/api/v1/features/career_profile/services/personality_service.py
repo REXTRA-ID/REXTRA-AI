@@ -4,6 +4,7 @@ PersonalityService — Generate narasi kepribadian RIASEC via Gemini.
 """
 import structlog
 from app.api.v1.features.career_profile.services.ai_service import career_profile_ai_service
+from app.shared.cache import cache_get_raw, cache_set_raw
 
 logger = structlog.get_logger()
 
@@ -13,22 +14,16 @@ class PersonalityService:
         riasec_code: str,
         riasec_title: str,
         riasec_description: str,
-        redis_client,
     ) -> str:
         """
-        Ambil narasi 'Tentang Kode' dari Redis atau generate via Gemini.
+        Ambil narasi 'Tentang Kode' dari cache atau generate via Gemini.
         Di-cache per kode RIASEC — tidak personal, sama untuk semua user.
         """
         cache_key = f"personality_about:{riasec_code}"
 
-        # Cek Redis cache dulu
-        if redis_client:
-            try:
-                cached = await redis_client.get(cache_key)
-                if cached:
-                    return cached.decode("utf-8")
-            except Exception:
-                pass  # Redis down — lanjut ke Gemini
+        cached = cache_get_raw(cache_key)
+        if cached:
+            return cached
 
         try:
             # Panggil CareerProfileAIService (Prompt & AI logic tersentralisasi)
@@ -38,12 +33,8 @@ class PersonalityService:
                 riasec_description=riasec_description
             )
 
-            # Simpan ke Redis TTL 7 hari
-            if redis_client and text:
-                try:
-                    await redis_client.setex(cache_key, 7 * 24 * 3600, text)
-                except Exception:
-                    pass
+            if text:
+                cache_set_raw(cache_key, text, ttl=7 * 24 * 3600)
 
             return text
 

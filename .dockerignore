@@ -18,8 +18,7 @@ env/
 ENV/
 
 # Environment files (local only, not for container)
-.env
-.env.local
+.env*
 
 # Git and version control
 .git/
@@ -63,3 +62,10 @@ docker-compose.yaml
 .todo
 *:Zone.Identifier
 .cache/
+
+# Tidak dipakai saat berjalan; dump SQL bisa berisi data pengguna
+sql/
+tests/
+test_results/
+docker/
+/*.py

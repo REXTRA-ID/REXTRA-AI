@@ -132,7 +132,6 @@ def test_conflict_includes_test_goal(db, make_user):
 async def test_personality_result_after_free_riasec(db, make_user, monkeypatch, born, want):
     """Open to every age, but only adults get the text written by the AI."""
     ask_ai = AsyncMock(return_value="teks AI")
-    monkeypatch.setattr(result_service, "get_redis_client", lambda: None)
     monkeypatch.setattr(result_service.PersonalityService, "get_personality_about_text", ask_ai)
     user = make_user()
     user.birth_date = born

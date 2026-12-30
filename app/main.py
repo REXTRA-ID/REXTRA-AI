@@ -33,31 +33,6 @@ async def lifespan(app: FastAPI):
     """Lifespan event handler"""
     logger.info("Starting Career Profile API...")
     
-    # --- DATABASE SNITCH START ---
-    from app.db.session import SessionLocal
-    from sqlalchemy import text
-    from app.core.config import settings
-    
-    print("\n" + "!"*60)
-    print(f"!!! DATABASE SNITCH !!!")
-    print(f"URL DARI SETTINGS: {settings.DATABASE_URL}")
-    
-    db = SessionLocal()
-    try:
-        res = db.execute(text("SELECT count(*) FROM user_career_profiles")).fetchone()
-        print(f"ISI TABEL user_career_profiles: {res[0]} baris")
-        
-        # Cek data terakhir
-        rows = db.execute(text("SELECT id, user_id, is_active FROM user_career_profiles ORDER BY id DESC LIMIT 5")).fetchall()
-        for r in rows:
-            print(f"  - ID: {r[0]} | User: {r[1]} | Active: {r[2]}")
-    except Exception as e:
-        print(f"!!! GAGAL CEK DB: {e}")
-    finally:
-        db.close()
-    print("!"*60 + "\n")
-    # --- DATABASE SNITCH END ---
-
     # Create database tables if they don't exist
     # NOTE: In production, use Alembic migrations instead
     try:
@@ -72,14 +47,17 @@ async def lifespan(app: FastAPI):
     logger.info("Shutting down Career Profile API...")
 
 
+# Outside development: no API docs, and no error details in the answers.
+DEVELOPMENT = settings.ENV == "development"
+
 # Create FastAPI application
 app = FastAPI(
     title="Career Profile API",
     description="RIASEC Assessment and Career Profiling System",
     version="1.0.0",
-    docs_url="/docs",
-    redoc_url="/redoc",
-    openapi_url="/openapi.json",
+    docs_url="/docs" if DEVELOPMENT else None,
+    redoc_url="/redoc" if DEVELOPMENT else None,
+    openapi_url="/openapi.json" if DEVELOPMENT else None,
     lifespan=lifespan
 )
 
@@ -109,7 +87,7 @@ async def sqlalchemy_exception_handler(request: Request, exc: SQLAlchemyError):
         status_code=500,
         content={
             "detail": "Database error occurred",
-            "error": str(exc)
+            "error": str(exc) if DEVELOPMENT else None
         }
     )
 
@@ -122,7 +100,7 @@ async def general_exception_handler(request: Request, exc: Exception):
         status_code=500,
         content={
             "detail": "Internal server error",
-            "error": str(exc)
+            "error": str(exc) if DEVELOPMENT else None
         }
     )
 
@@ -169,24 +147,6 @@ from app.shared.ai_client import gemini_client
 #         raise HTTPException(status_code=500, detail=str(e))
 #
 #
-
-from app.shared.cache import cache_set, cache_get
-@app.get("/test-redis")
-def test_redis_connection():
-    try:
-        # 1. Coba simpan data
-        test_data = {"status": "ok", "message": "Redis is working!"}
-        cache_set("debug_key", test_data, ttl=60)
-
-        # 2. Coba ambil data
-        retrieved_data = cache_get("debug_key")
-
-        if retrieved_data == test_data:
-            return {"status": "success", "data": retrieved_data}
-        return {"status": "error", "message": "Data mismatch"}
-
-    except Exception as e:
-        return {"status": "error", "detail": str(e)}
 
 # Endpoint /metrics
 @app.get("/metrics")

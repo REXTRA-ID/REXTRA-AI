@@ -32,7 +32,7 @@ from app.api.v1.features.career_profile.schemas.ikigai import (
 from app.core.config import settings
 from app.db.models.user import User
 from app.api.v1.features.career_profile.services.ai_service import career_profile_ai_service
-from app.shared.cache import redis_client, cache_get_raw, cache_set_raw
+from app.shared.cache import cache_get_raw, cache_set_raw
 from app.shared.scoring_utils import (
     calculate_text_score,    # calculate_min_max_normalization DIHAPUS (DEPRECATED)
     calculate_click_score,

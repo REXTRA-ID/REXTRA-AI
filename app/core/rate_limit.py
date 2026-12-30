@@ -5,10 +5,12 @@ from slowapi.util import get_remote_address
 
 from app.api.v1.dependencies.auth import decode_access_token
 
-# Get Redis URL from environment, fallback to localhost for local dev
-REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
-# Use database 3 for rate limiting to avoid conflicts
-rate_limit_redis_url = REDIS_URL.replace("/0", "/3") if "/0" in REDIS_URL else f"{REDIS_URL}/3"
+REDIS_URL = os.environ.get("REDIS_URL", "")
+if REDIS_URL:
+    # Use database 3 for rate limiting to avoid conflicts
+    rate_limit_storage = REDIS_URL.replace("/0", "/3") if "/0" in REDIS_URL else f"{REDIS_URL}/3"
+else:
+    rate_limit_storage = "memory://"
 
 
 def rate_limit_key(request) -> str:
@@ -30,7 +32,7 @@ def rate_limit_key(request) -> str:
 limiter = Limiter(
     key_func=rate_limit_key,
     default_limits=["100/minute"],
-    storage_uri=rate_limit_redis_url
+    storage_uri=rate_limit_storage
 )
 
 def rate_limit_exceeded_handler(request, exc):
