@@ -1,7 +1,7 @@
 """Rewrites from a real model answer (29-12-2026): what may reach the CV."""
 import pytest
 
-from app.api.v1.features.cv.wording import is_advice, new_words
+from app.api.v1.features.cv.wording import english_claims, is_advice, new_words
 
 SALES = ("Membersihkan data penjualan 12.000 baris dengan Python dan SQL. Membuat dashboard Looker Studio untuk tim "
          "penjualan. Dashboard dipakai 3 tim setiap minggu; waktu laporan turun dari 2 hari menjadi 3 jam.")
@@ -65,3 +65,42 @@ def test_formal_words_for_chatty_ones_are_not_new(text, source):
 ])
 def test_chatty_text_does_not_open_the_door_to_claims(text, word):
     assert word in new_words(text, SPONSOR)
+
+
+# English suggestions are translations of Indonesian text, so ordinary words
+# cannot be compared; claims and praise still can.
+EVENT = ("Head of Event Division Festival Film Pelajar Komunitas Contoh Mengatur rundown 2 hari dan koordinasi 15 "
+         "relawan. Dihadiri 600 penonton. Responsible for event")
+HOTEL = "Intern Magang Hotel Melayani check-in tamu dan mencatat keluhan tamu di spreadsheet setiap hari."
+
+
+@pytest.mark.parametrize("text,source", [
+    ("Managed a 2-day event rundown and coordinated 15 volunteers for a festival.", EVENT),
+    ("Processed guest check-ins and recorded guest complaints in spreadsheets daily.", HOTEL),
+    ("Created a dashboard used by 3 teams weekly, reducing reporting time from 2 days to 3 hours.", SALES),
+    ("Led a team to 2nd place out of 85 teams", CONTEST),
+    ("Increased sales by 20%", "Penjualan naik 20%"),
+    ("Improved the menu", "Memperbaiki menu"),
+    ("Cut reporting time", "Menurunkan waktu laporan"),
+    ("Successfully ran the event", "Acara berhasil dijalankan"),
+    ("Led 5 volunteers", "Led 5 volunteers"),
+])
+def test_a_faithful_translation_has_no_claims(text, source):
+    assert english_claims(text, source) == []
+
+
+@pytest.mark.parametrize("text,source,word", [
+    ("Improved guest satisfaction at the front office", HOTEL, "improved"),
+    ("Recorded complaints daily, improving service", HOTEL, "improving"),
+    ("Led the front office team", HOTEL, "led"),
+    ("Managed guest data", HOTEL, "managed"),
+    ("Successfully served hotel guests", HOTEL, "successfully"),
+    ("Student with a strong background and expertise in tourism", HOTEL, "strong"),
+    ("Delivered impactful reports", SALES, "impactful"),
+    # These only look like evidence.
+    ("Managed the department", "Mahasiswa jurusan Sastra, membaca literatur", "managed"),
+    ("Improved a national event", "Lomba tingkat nasional", "improved"),
+    ("Improved the ranking", "Peserta terbaik", "improved"),
+])
+def test_claims_and_praise_are_found_anywhere(text, source, word):
+    assert word in english_claims(text, source)

@@ -3,6 +3,10 @@
 A rewrite may reorder and tighten the user's text, but a content word that has
 no relative in that text is a new claim ("logistik", "efisiensi"). The check is
 deliberately strict: a refused rewrite only means the user edits by hand.
+
+An English rewrite of Indonesian text shares almost no words with it, so there
+only claims and praise are checked (english_claims) and the app asks the user
+to check the translation.
 """
 import re
 
@@ -42,6 +46,41 @@ _SAME = [
 # For every prompt that asks for a rewrite: what new_words() refuses.
 OWN_WORDS_RULE = """- A suggestion is thrown away when it has a noun, verb or adjective that the user's text does not have. Reuse the user's own words, only in their formal form; do not swap them for synonyms. Stop where the user's facts stop: no ending that says what it was for ("untuk mendukung ...", "guna meningkatkan ...", "to ensure ..."), no "secara efektif", no wider group than the user named.
 """
+
+ENGLISH_WORDS_RULE = """- The user's text is mostly Indonesian. Translate it faithfully: every fact in a suggestion must be in that text. A suggestion is thrown away when it claims something the text does not say ("improved", "increased", "led", "managed") or praises ("strong", "expertise", "impactful", "successfully"). Stop where the user's facts stop: no "to ensure ...", no "to support ...".
+"""
+
+# Claims in an English rewrite, each with the words that support it. Bare roots
+# are avoided on purpose: "jurusan" has "urus", "literatur" has "atur", and
+# "tingkat nasional" is not an increase.
+_INCREASE = r"meningkat\w*|ditingkat\w*|peningkatan|tingkatkan|naik|menaik\w*|kenaikan|bertambah|increas\w*|rose"
+_EN_CLAIMS = [(re.compile(rf"\b(?:{claim})\b", re.IGNORECASE), re.compile(rf"\b(?:{proof})\b", re.IGNORECASE))
+              for claim, proof in [
+    (r"led|leading|headed|heading|spearhead\w*|directed|oversaw|overseeing|supervised|supervising",
+     r"(?:me)?mimpin\w*|dipimpin|pemimpin|pimpinan|ketua\w*|mengetuai|kepala|mengepalai|kapten|mengawasi|"
+     r"led|lead|leader|head|headed|chief|captain|supervis\w*|direct(?:ed|or)"),
+    (r"managed|managing", r"(?:me)?ngelola\w*|dikelola|pengelola\w*|(?:me)?ngatur\w*|diatur|pengaturan|(?:me)?ngurus\w*|"
+     r"diurus|mengoordinas\w*|mengkoordinas\w*|manajer|memimpin|ketua|kepala|manag\w*|head|led|leader"),
+    (r"increas\w*|boost\w*|grew|maximi[sz]\w*", _INCREASE + r"|memaksimalkan|boost\w*|grew|maximi[sz]\w*"),
+    (r"improv\w*|enhanc\w*|strengthened|strengthening",
+     _INCREASE + r"|(?:mem|di)?perbaik\w*|membaik|memperkuat|improv\w*|enhanc\w*|strengthened"),
+    (r"reduc\w*|decreas\w*|cut|cutting|lowered|lowering|minimi[sz]\w*",
+     r"turun|menurun\w*|diturunkan|penurunan|berkurang|(?:me)?ngurangi|dikurangi|pengurangan|memangkas|(?:meng)?hemat|"
+     r"reduc\w*|decreas\w*|cut|lowered|minimi[sz]\w*"),
+    (r"accelerat\w*|sped", r"(?:mem|di)?percepat\w*|lebih cepat|accelerat\w*|sped|faster"),
+    (r"optimi[sz]\w*|streamlin\w*",
+     r"optimasi|optimalisasi|(?:meng|di)optimal\w*|mengefisien\w*|menyederhanakan|optimi[sz]\w*|streamlin\w*"),
+    (r"saved|saving", r"(?:meng)?hemat|penghematan|menghemat|saved|saving"),
+    (r"successful\w*", r"berhasil|sukses|successful\w*"),
+    (r"effective\w*", r"efektif|effective\w*"),
+    (r"efficien\w*", r"efisien\w*|efficien\w*"),
+    (r"strategic\w*", r"strateg\w*"),
+]]
+# Praise counts only when the user wrote the same word.
+_EN_PRAISE = re.compile(
+    r"\b(strong|proven|expert\w*|impactful|skilled|proficien\w*|excellent|outstanding|exceptional\w*|seamless\w*|"
+    r"dynamic|passionate|highly|extensive|innovative|dedicated|motivated|comprehensive|robust|significant\w*|"
+    r"talented|hardworking|driven)\b", re.IGNORECASE)
 
 # A rewrite is printed in the CV, so it must not talk to the user.
 _ADVICE = re.compile(
@@ -88,3 +127,10 @@ def new_words(output: str, source: str) -> list[str]:
             continue
         missing.append(w)
     return missing
+
+
+def english_claims(output: str, source: str) -> list[str]:
+    """Claims and praise in an English `output` that `source` does not support."""
+    known = set(_words(source))
+    found = [m[0].lower() for claim, proof in _EN_CLAIMS if not proof.search(source) for m in claim.finditer(output)]
+    return found + [w for w in (m[0].lower() for m in _EN_PRAISE.finditer(output)) if w not in known]

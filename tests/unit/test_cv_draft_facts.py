@@ -111,19 +111,20 @@ SOURCE_12000 = {**SENTIMEN, "activities": "Membersihkan 12.000 baris data.", "ou
 
 
 def test_only_the_invented_sentence_is_removed():
-    out = check_draft(_req(activities=[SOURCE_12000]), _draft(REAL_SUMMARY_2), {})
+    out = check_draft(_req(activities=[SOURCE_12000]), _draft(REAL_SUMMARY_2.replace(
+        "karier profesional dalam pengolahan data dan analisis prediktif", "karier di bidang analisis data")), {})
     assert out.summary == (
         "Mahasiswa S1 Statistika yang menargetkan posisi Data Analyst dengan pengalaman magang dalam membersihkan "
-        "12.000 baris data. Berkomitmen mengembangkan karier profesional dalam pengolahan data dan analisis prediktif."
+        "12.000 baris data. Berkomitmen mengembangkan karier di bidang analisis data."
     )
     assert not any(q.id == "summary" for q in out.questions)
 
 
 def test_sentence_with_invented_number_is_removed_too():
     text = ("Mahasiswa S1 Statistika yang mengolah 12.000 baris data. Berpengalaman 5 tahun di bidang data. "
-            "Berminat pada analisis data untuk bisnis.")
+            "Berminat pada analisis data.")
     out = check_draft(_req(activities=[SOURCE_12000]), _draft(text), {})
-    assert out.summary == "Mahasiswa S1 Statistika yang mengolah 12.000 baris data. Berminat pada analisis data untuk bisnis."
+    assert out.summary == "Mahasiswa S1 Statistika yang mengolah 12.000 baris data. Berminat pada analisis data."
 
 
 def test_summary_left_with_one_sentence_is_dropped_with_a_question():
@@ -165,6 +166,46 @@ def test_prompt_rules_for_the_wording():
 def test_every_prompt_forbids_an_added_purpose():
     from app.api.v1.features.cv.activity import ACTIVITY_PROMPT
     from app.api.v1.features.cv.score import SCORE_PROMPT
-    from app.api.v1.features.cv.wording import OWN_WORDS_RULE
-    assert OWN_WORDS_RULE in SCORE_PROMPT and OWN_WORDS_RULE in ACTIVITY_PROMPT
+    from app.api.v1.features.cv.wording import ENGLISH_WORDS_RULE, OWN_WORDS_RULE
+    assert OWN_WORDS_RULE in ACTIVITY_PROMPT
+    assert "purpose" in SCORE_PROMPT and "to support" in ENGLISH_WORDS_RULE
     assert "strong background" in SYSTEM_PROMPT and "pengambilan keputusan" in SYSTEM_PROMPT
+
+
+# Career lines of real summaries (30-12-2026).
+FIRST = "Mahasiswa S1 Statistika yang menargetkan posisi Data Analyst."
+SECOND = "Berpengalaman mengklasifikasi sentimen ulasan aplikasi dengan Python hingga akurasi 87%."
+
+
+def test_a_career_line_that_adds_something_is_dropped_alone():
+    for bad in ["Berfokus pada pengembangan karier di bidang analisis data dan pemrosesan data skala besar.",
+                "Berfokus pada pengolahan data dan visualisasi untuk mendukung pengambilan keputusan bisnis.",
+                "Tertarik berkarier di industri perbankan."]:
+        out = check_draft(_req(), _draft(f"{FIRST} {SECOND} {bad}"), {})
+        assert out.summary == f"{FIRST} {SECOND}", bad
+        assert not any(q.id == "summary" for q in out.questions)
+
+
+def test_one_sentence_is_enough_when_only_the_career_line_goes():
+    out = check_draft(_req(), _draft(f"{SECOND} Berminat pada strategi bisnis."), {})
+    assert out.summary == SECOND and out.questions == []
+
+
+def test_a_career_line_from_the_data_stays():
+    for good in ["Berorientasi pada karier di bidang analisis data.",
+                 "Berfokus pada pengembangan karier sebagai Data Analyst."]:
+        text = f"{FIRST} {SECOND} {good}"
+        assert check_draft(_req(), _draft(text), {}).summary == text, good
+
+
+def test_other_sentences_and_a_lone_sentence_are_not_career_lines():
+    evidence = f"{FIRST} Menyusun laporan akurasi model secara rapi."
+    assert check_draft(_req(), _draft(evidence), {}).summary == evidence
+    lone = "Berfokus pada industri perbankan."
+    assert check_draft(_req(), _draft(lone), {}).summary == lone
+
+
+def test_an_invented_sentence_and_a_career_line_leave_the_rest():
+    out = check_draft(_req(activities=[SOURCE_12000]), _draft(REAL_SUMMARY_2), {})
+    assert out.summary.endswith("12.000 baris data.") and out.summary.count(".") == 2
+    assert not any(q.id == "summary" for q in out.questions)

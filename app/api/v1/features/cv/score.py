@@ -17,10 +17,18 @@ from app.api.v1.features.cv.service import (
     MAX_BULLET_CHARS,
     ask_json,
     clean_text,
+    english_numbers,
     parse_object,
     still_studying,
 )
-from app.api.v1.features.cv.wording import OWN_WORDS_RULE, SUMMARY_WORDS, is_advice, new_words
+from app.api.v1.features.cv.wording import (
+    ENGLISH_WORDS_RULE,
+    OWN_WORDS_RULE,
+    SUMMARY_WORDS,
+    english_claims,
+    is_advice,
+    new_words,
+)
 
 MAX_FINDINGS = 5
 MAX_ISSUE_CHARS = 300
@@ -36,17 +44,17 @@ Report only problems that would make a recruiter doubt or skip the text. Text th
 - A bullet is good when it starts with an active verb and says what was done, plus the result and the method or tool when they are known. It is a problem only when it is a duty instead of an action, is so vague that the reader cannot tell what was done, repeats another bullet of the same item, or has spelling or grammar errors. A bullet that names a concrete action and object is good even without a number. Never report a bullet for being unrelated to the target position.
 - "index" is the bullet's position in that item's "bullets", starting at 0. Report at most 5 bullets, the most important first.
 - Write "issue" in Indonesian: one short sentence saying what is wrong and what to do, addressed to "kamu".
-- Write "suggestion" in {language}: a full replacement for that text, ready to print in the CV, built from the user's own words and about as short as the original (at most 20 words for a bullet). Never put advice or a request inside it.
+- Write "suggestion" in {language}: a full replacement for that text, ready to print in the CV, built from the user's own facts and about as short as the original (at most 20 words for a bullet). Never put advice or a request inside it.
 - Use ONLY facts in this data. In a bullet, use only facts from that item's own "original" and "bullets". Never add a number, tool, result, quality, or purpose that is not written there.
 - If the text needs a fact that is not in the data, such as a result or a number of participants, leave "suggestion" empty and ask for that fact in "issue".
 - Education "ongoing" true means the user is still a student: never call them "lulusan", "alumni", "fresh graduate", or "graduate".
-""" + OWN_WORDS_RULE
+"""
 
 
 def build_score_messages(req: CVScoreRequest) -> list[dict]:
-    language = "Indonesian" if req.language == "id" else "English"
+    language, rule = ("Indonesian", OWN_WORDS_RULE) if req.language == "id" else ("English", ENGLISH_WORDS_RULE)
     return [
-        {"role": "system", "content": SCORE_PROMPT.replace("{language}", language)},
+        {"role": "system", "content": SCORE_PROMPT.replace("{language}", language) + rule},
         {"role": "user", "content": json.dumps(req.model_dump(exclude={"language"}), ensure_ascii=False)},
     ]
 
@@ -55,11 +63,12 @@ def _item_source(i: CVScoreItemIn) -> str:
     return " ".join([i.title, i.name, i.organization, i.original, *i.bullets])
 
 
-def safe_suggestion(value: object, before: str, source: str, limit: int) -> str:
+def safe_suggestion(value: object, before: str, source: str, limit: int, language: str = "id") -> str:
     text = clean_text(value, limit) or ""
-    if text == before.strip() or is_advice(text) or unsupported_numbers(text, source) or new_words(text, source):
+    invented = english_claims if language == "en" else new_words
+    if text == before.strip() or is_advice(text) or unsupported_numbers(text, source) or invented(text, source):
         return ""
-    return text
+    return english_numbers(text, source) if language == "en" else text
 
 
 def check_findings(req: CVScoreRequest, parsed: dict) -> list[CVFinding]:
@@ -73,7 +82,7 @@ def check_findings(req: CVScoreRequest, parsed: dict) -> list[CVFinding]:
                 + [f"{e.level} {e.program} {e.graduation}" for e in req.education]
                 + [_item_source(i) for i in req.items]
             )
-            text = safe_suggestion(raw.get("suggestion"), req.summary, source, MAX_SUMMARY_CHARS)
+            text = safe_suggestion(raw.get("suggestion"), req.summary, source, MAX_SUMMARY_CHARS, req.language)
             if still_studying(req.education) and GRADUATE_WORDS.search(text):
                 text = ""
             findings.append(CVFinding(id="summary", before=req.summary, issue=issue, suggestion=text))
@@ -91,7 +100,8 @@ def check_findings(req: CVScoreRequest, parsed: dict) -> list[CVFinding]:
         before = item.bullets[index]
         findings.append(CVFinding(
             id=item.id, before=before, issue=issue,
-            suggestion=safe_suggestion(b.get("suggestion"), before, _item_source(item), MAX_BULLET_CHARS),
+            suggestion=safe_suggestion(
+                b.get("suggestion"), before, _item_source(item), MAX_BULLET_CHARS, req.language),
         ))
         if len(seen) == MAX_FINDINGS:
             break

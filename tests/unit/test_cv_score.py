@@ -115,3 +115,45 @@ def test_new_claims_and_advice_never_reach_the_cv(monkeypatch):
                  "Membersihkan data penjualan, sebutkan alatnya"):
         res, _ = _post(monkeypatch, {"summary": None, "bullets": [_bullet(suggestion=text)]})
         assert res.json()["findings"][0]["suggestion"] == "", text
+
+
+EN_ITEM = {"id": "a1", "section": "experience", "title": "Intern", "name": "Magang Hotel", "organization": "Hotel Contoh",
+           "original": "Melayani check-in tamu dan mencatat 1.500 keluhan tamu di spreadsheet.",
+           "bullets": ["Did many thing in front office"]}
+EN = {"language": "en", "summary": "I am hard worker.", "items": [EN_ITEM]}
+
+
+def _english(monkeypatch, bullet="", summary=""):
+    res, calls = _post(monkeypatch, {"summary": {"issue": "Terlalu umum.", "suggestion": summary},
+                                     "bullets": [_bullet(suggestion=bullet)]}, body=_req(**EN))
+    assert res.status_code == 200, res.text
+    s, b = res.json()["findings"]
+    return s["suggestion"], b["suggestion"], calls
+
+
+def test_english_translation_is_kept(monkeypatch):
+    summary, bullet, _ = _english(
+        monkeypatch, "Served hotel guests at check-in and recorded 1.500 complaints in a spreadsheet",
+        "Statistics student who recorded guest complaints during a hotel internship")
+    assert bullet == "Served hotel guests at check-in and recorded 1,500 complaints in a spreadsheet"
+    assert summary.startswith("Statistics student")
+
+
+def test_english_claims_numbers_and_graduates_are_still_dropped(monkeypatch):
+    for bad in ["Improved guest service", "Recorded 90 complaints", "Expertly served guests", "Served guests, mention the tool"]:
+        assert _english(monkeypatch, bad)[1] == "", bad
+    assert _english(monkeypatch, summary="Statistics graduate who served hotel guests")[0] == ""
+
+
+def test_the_rule_in_the_prompt_follows_the_language(monkeypatch):
+    _, _, calls = _english(monkeypatch)
+    assert "translate" in calls[0][0]["content"].lower()
+    assert "do not swap them for synonyms" not in calls[0][0]["content"]
+    _, calls = _post(monkeypatch, {"summary": None, "bullets": []})
+    assert "guna meningkatkan" in calls[0][0]["content"]
+
+
+def test_indonesian_suggestions_stay_strict(monkeypatch):
+    res, _ = _post(monkeypatch, {"summary": None, "bullets": [
+        _bullet(suggestion="Membersihkan 1.200 baris data penjualan untuk logistik")]})
+    assert res.json()["findings"][0]["suggestion"] == ""

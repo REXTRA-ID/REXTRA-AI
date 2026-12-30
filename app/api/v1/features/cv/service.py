@@ -17,6 +17,7 @@ from app.api.v1.features.cv.schemas import (
     CVEducationIn,
     CVQuestion,
 )
+from app.api.v1.features.cv.wording import SUMMARY_WORDS, new_words
 
 logger = structlog.get_logger()
 
@@ -62,6 +63,13 @@ GRADUATE_WORDS = re.compile(
 # A fact ends at ";" or a new line, or at ".", "!" or "?" before a capital
 # letter or the end. "87.5%" and "dll. di" stay one fact.
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z])")
+# The closing line of an Indonesian summary, about where the user wants to go.
+CAREER_LINE = re.compile(
+    r"\b(karier|karir|berkarier|berkarir|minat|berminat|tertarik|antusias|ingin|siap)\b"
+    r"|^(fokus|berfokus|berorientasi|berkomitmen|bertujuan|berharap|bersemangat|mengarah|menuju)\b",
+    re.IGNORECASE,
+)
+_CAREER_WORDS = " ".join([*SUMMARY_WORDS, "fokus", "orientasi", "komitmen", "tujuan", "arah", "kembang"])
 FACT_END = re.compile(r";|\n+|[.!?](?=\s+[A-Z]|\s*$)")
 
 
@@ -130,7 +138,7 @@ def _within_cap(bullets: list[str], cap: int) -> list[str]:
 _THOUSANDS = re.compile(r"(?<![\d.,])[1-9]\d{0,2}(?:\.\d{3})+(?![.,]?\d)")
 
 
-def _english_numbers(text: str, source: str) -> str:
+def english_numbers(text: str, source: str) -> str:
     return _THOUSANDS.sub(lambda m: m[0].replace(".", ",") if m[0] in source else m[0], text)
 
 
@@ -150,7 +158,7 @@ def check_draft(req: CVDraftRequest, parsed: dict, usage: dict) -> CVDraftRespon
             if unsupported_numbers(text, source):
                 rejected += 1
                 continue
-            bullets.append(_english_numbers(text, source) if req.language == "en" else text)
+            bullets.append(english_numbers(text, source) if req.language == "en" else text)
         # One bullet per written fact; extra bullets are padding.
         cap = min(MAX_BULLETS, max(1, _facts(by_id[raw["id"]])))
         seen[raw["id"]] = CVDraftItem(id=raw["id"], relevant=raw.get("relevant") is True, bullets=_within_cap(bullets, cap))
@@ -163,16 +171,24 @@ def check_draft(req: CVDraftRequest, parsed: dict, usage: dict) -> CVDraftRespon
     )
     summary = clean_text(parsed.get("summary"), 1200) or ""
     if req.language == "en":
-        summary = _english_numbers(summary, all_source)
+        summary = english_numbers(summary, all_source)
     # Remove only the sentences with an invented number or a graduate claim
     # for a current student; keep the rest if it still reads as a summary.
     studying = still_studying(req.education)
     sentences = [x for x in SENTENCE_END.split(summary) if x.strip()]
+    # A career line that adds something goes alone, and what is left may then
+    # be one sentence.
+    least = 2
+    if (req.language == "id" and len(sentences) > 1 and CAREER_LINE.search(sentences[-1])
+            and new_words(sentences[-1], f"{all_source} {_CAREER_WORDS}")):
+        sentences.pop()
+        least = 1
+        summary = " ".join(sentences)
     kept = [x for x in sentences
             if not unsupported_numbers(x, all_source) and not (studying and GRADUATE_WORDS.search(x))]
     summary_dropped = False
     if len(kept) < len(sentences):
-        summary = " ".join(kept) if len(kept) >= 2 else ""
+        summary = " ".join(kept) if len(kept) >= least else ""
         summary_dropped = summary == ""
 
     questions: list[CVQuestion] = []
