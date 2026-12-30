@@ -69,7 +69,7 @@ CAREER_LINE = re.compile(
     r"|^(fokus|berfokus|berorientasi|berkomitmen|bertujuan|berharap|bersemangat|mengarah|menuju)\b",
     re.IGNORECASE,
 )
-_CAREER_WORDS = " ".join([*SUMMARY_WORDS, "fokus", "orientasi", "komitmen", "tujuan", "arah", "kembang"])
+CAREER_WORDS = " ".join([*SUMMARY_WORDS, "fokus", "orientasi", "komitmen", "tujuan", "arah", "kembang"])
 FACT_END = re.compile(r";|\n+|[.!?](?=\s+[A-Z]|\s*$)")
 
 
@@ -180,7 +180,7 @@ def check_draft(req: CVDraftRequest, parsed: dict, usage: dict) -> CVDraftRespon
     # be one sentence.
     least = 2
     if (req.language == "id" and len(sentences) > 1 and CAREER_LINE.search(sentences[-1])
-            and new_words(sentences[-1], f"{all_source} {_CAREER_WORDS}")):
+            and new_words(sentences[-1], f"{all_source} {CAREER_WORDS}")):
         sentences.pop()
         least = 1
         summary = " ".join(sentences)

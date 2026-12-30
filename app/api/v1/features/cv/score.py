@@ -59,7 +59,7 @@ def build_score_messages(req: CVScoreRequest) -> list[dict]:
     ]
 
 
-def _item_source(i: CVScoreItemIn) -> str:
+def item_source(i: CVScoreItemIn) -> str:
     return " ".join([i.title, i.name, i.organization, i.original, *i.bullets])
 
 
@@ -80,7 +80,7 @@ def check_findings(req: CVScoreRequest, parsed: dict) -> list[CVFinding]:
             source = " ".join(
                 [req.target_position, req.summary, *SUMMARY_WORDS]
                 + [f"{e.level} {e.program} {e.graduation}" for e in req.education]
-                + [_item_source(i) for i in req.items]
+                + [item_source(i) for i in req.items]
             )
             text = safe_suggestion(raw.get("suggestion"), req.summary, source, MAX_SUMMARY_CHARS, req.language)
             if still_studying(req.education) and GRADUATE_WORDS.search(text):
@@ -101,7 +101,7 @@ def check_findings(req: CVScoreRequest, parsed: dict) -> list[CVFinding]:
         findings.append(CVFinding(
             id=item.id, before=before, issue=issue,
             suggestion=safe_suggestion(
-                b.get("suggestion"), before, _item_source(item), MAX_BULLET_CHARS, req.language),
+                b.get("suggestion"), before, item_source(item), MAX_BULLET_CHARS, req.language),
         ))
         if len(seen) == MAX_FINDINGS:
             break

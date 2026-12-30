@@ -11,11 +11,14 @@ from app.api.v1.features.cv.schemas import (
     CVDraftResponse,
     CVScoreRequest,
     CVScoreResponse,
+    CVTailorRequest,
+    CVTailorResponse,
     JobReadRequest,
     JobReadResponse,
 )
 from app.api.v1.features.cv.score import score_cv
 from app.api.v1.features.cv.service import draft_cv
+from app.api.v1.features.cv.tailor import tailor_cv
 from app.core.config import settings
 
 router = APIRouter(prefix="/cv", tags=["CV Generator"])
@@ -48,3 +51,8 @@ async def create_activity_review(req: ActivityReviewRequest, llm: LLM = Depends(
 @router.post("/job", response_model=JobReadResponse, dependencies=[Depends(require_internal_key)])
 async def create_job_reading(req: JobReadRequest, llm: LLM = Depends(get_llm)) -> JobReadResponse:
     return await read_job(req, llm)
+
+
+@router.post("/tailor", response_model=CVTailorResponse, dependencies=[Depends(require_internal_key)])
+async def create_tailored_version(req: CVTailorRequest, llm: LLM = Depends(get_llm)) -> CVTailorResponse:
+    return await tailor_cv(req, llm)

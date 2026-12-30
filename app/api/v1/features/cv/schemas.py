@@ -149,3 +149,34 @@ class JobReadResponse(BaseModel):
     language: str  # id, en, or "" when unknown
     positions: list[JobPosition]  # empty when the text is not a job ad
     usage: dict
+
+
+class TailorRequirement(BaseModel):
+    """Something the job asks for that the user's own data shows."""
+    label: str = Field(min_length=1, max_length=60)
+    terms: list[str] = Field(default_factory=list, max_length=10)
+    item_ids: list[str] = Field(default_factory=list, max_length=40)
+
+
+class CVTailorRequest(BaseModel):
+    language: Literal["id", "en"]
+    target_position: str = Field(min_length=1, max_length=150)
+    education: list[CVEducationIn] = Field(default_factory=list, max_length=5)
+    summary: str = Field(default="", max_length=1200)
+    skills: list[str] = Field(default_factory=list, max_length=100)
+    items: list[CVScoreItemIn] = Field(min_length=1, max_length=40)
+    requirements: list[TailorRequirement] = Field(min_length=1, max_length=20)
+
+
+class CVTailoredBullet(BaseModel):
+    id: str
+    index: int | None  # the bullet it replaces, None for a new one
+    text: str
+
+
+class CVTailorResponse(BaseModel):
+    summary: str  # empty: keep the old one
+    relevant: list[str]
+    bullets: list[CVTailoredBullet]
+    rejected: int  # rewrites refused by the fact checks
+    usage: dict
