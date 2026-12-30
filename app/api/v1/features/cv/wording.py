@@ -48,17 +48,29 @@ OWN_WORDS_RULE = """- A suggestion is thrown away when it has a noun, verb or ad
 """
 
 ENGLISH_WORDS_RULE = """- The user's text is mostly Indonesian. Translate it faithfully: every fact in a suggestion must be in that text. A suggestion is thrown away when it claims something the text does not say ("improved", "increased", "led", "managed") or praises ("strong", "expertise", "impactful", "successfully"). Stop where the user's facts stop: no "to ensure ...", no "to support ...".
+- When the text only says that something rose or changed, state it as its own fact ("Wrote 30 scripts; followers rose from 2,000 to 3,500"). Never say the user's work caused it: no "contributing to", "resulting in", "leading to", "increasing ...".
 """
 
 # Claims in an English rewrite, each with the words that support it. Bare roots
 # are avoided on purpose: "jurusan" has "urus", "literatur" has "atur", and
 # "tingkat nasional" is not an increase.
 _INCREASE = r"meningkat\w*|ditingkat\w*|peningkatan|tingkatkan|naik|menaik\w*|kenaikan|bertambah|increas\w*|rose"
+# The user's own words for having caused a result; "naik" alone is not one.
+_CAUSE = (r"sehingga|berkat|menyebabkan|mengakibatkan|berdampak|berkontribusi|kontribusi|membantu|mendorong|"
+          r"meningkatkan|ditingkatkan|menaikkan|menambah|increas(?:ed|ing)|grew|boost\w*|contribut\w*|help(?:ed|ing)|"
+          r"result(?:ed|ing) in|le(?:d|ading) to")
 _EN_CLAIMS = [(re.compile(rf"\b(?:{claim})\b", re.IGNORECASE), re.compile(rf"\b(?:{proof})\b", re.IGNORECASE))
               for claim, proof in [
-    (r"led|leading|headed|heading|spearhead\w*|directed|oversaw|overseeing|supervised|supervising",
+    (r"led(?! to\b)|leading(?! to\b)|headed|heading|spearhead\w*|directed|oversaw|overseeing|supervised|supervising",
      r"(?:me)?mimpin\w*|dipimpin|pemimpin|pimpinan|ketua\w*|mengetuai|kepala|mengepalai|kapten|mengawasi|"
      r"led|lead|leader|head|headed|chief|captain|supervis\w*|direct(?:ed|or)"),
+    (r"contribut(?:ed|ing|es?) (?:\w+ly )?(?:to|towards?)|result(?:ed|ing) in|le(?:d|ading) to|caus(?:ed|ing)|"
+     r"help(?:ed|ing) (?:to )?(?:grow|increase|raise|boost|drive)|"
+     r"(?:drove|driving) (?:\w+ ){0,3}(?:growth|increases?|engagement|sales|traffic|followers)", _CAUSE + r"|menghasilkan"),
+    # "Followers increased" states a result; "Wrote posts, increasing followers"
+    # says the posts caused it.
+    (r"(?:(?<=, )|(?<=\band )|(?<=\bby ))(?:increas(?:ed|ing)|grew|growing) "
+     r"(?!from\b|to\b|by\b)", _CAUSE),
     (r"managed|managing", r"(?:me)?ngelola\w*|dikelola|pengelola\w*|(?:me)?ngatur\w*|diatur|pengaturan|(?:me)?ngurus\w*|"
      r"diurus|mengoordinas\w*|mengkoordinas\w*|manajer|memimpin|ketua|kepala|manag\w*|head|led|leader"),
     (r"increas\w*|boost\w*|grew|maximi[sz]\w*", _INCREASE + r"|memaksimalkan|boost\w*|grew|maximi[sz]\w*"),

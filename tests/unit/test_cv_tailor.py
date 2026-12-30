@@ -146,3 +146,62 @@ def test_failure_retry_and_access(monkeypatch):
     assert _post(monkeypatch, LLMError("x"))[0].status_code == 503
     assert _post(monkeypatch, _answer(), key="no")[0].status_code == 401
     assert _post(monkeypatch, _answer(), body=_req(requirements=[]))[0].status_code == 422
+
+
+# From a real answer (gemini-3-flash-preview, 30-12-2026): the user only wrote
+# that the followers rose, not that the scripts caused it.
+def _content_body(original="Menulis 30 naskah konten Instagram dan mendesainnya di Canva. "
+                           "Pengikut naik dari 2.000 menjadi 3.500."):
+    body = _req(language="en", target_position="Content Marketing Intern", summary="Communication student.")
+    body["items"][0].update(original=original, bullets=["Made contents for Instagram"])
+    return body
+
+
+@pytest.mark.parametrize("ending", [
+    ", contributing to a follower increase from 2,000 to 3,500.",
+    ", resulting in 3,500 followers",
+    ", which led to 3,500 followers",
+    ", helping to grow followers from 2,000 to 3,500",
+    ", increasing followers from 2,000 to 3,500",
+    " and grew followers from 2,000 to 3,500",
+])
+def test_an_english_rewrite_may_not_claim_the_cause(monkeypatch, ending):
+    bullet = _b("Wrote 30 Instagram content scripts" + ending)
+    out = _post(monkeypatch, _answer(bullets=[bullet]), body=_content_body())[0].json()
+    assert out["bullets"] == [] and out["rejected"] == 1
+    # The user's own claim may be translated.
+    own = _content_body("Menulis 30 naskah konten Instagram sehingga meningkatkan pengikut dari 2.000 menjadi 3.500.")
+    assert _post(monkeypatch, _answer(bullets=[bullet]), body=own)[0].json()["rejected"] == 0
+
+
+@pytest.mark.parametrize("text", [
+    "Wrote 30 Instagram content scripts; followers rose from 2,000 to 3,500",
+    "Wrote 30 Instagram content scripts while followers increased from 2,000 to 3,500",
+    "Contributed 30 content scripts to Instagram",
+])
+def test_the_result_itself_may_be_stated(monkeypatch, text):
+    out = _post(monkeypatch, _answer(bullets=[_b(text)]), body=_content_body())[0].json()
+    assert [b["text"] for b in out["bullets"]] == [text]
+
+
+def test_a_summary_sentence_that_claims_the_cause_goes(monkeypatch):
+    kept = "Communication student targeting a Content Marketing Intern position. Wrote 30 Instagram content scripts."
+    out = _post(monkeypatch, _answer(
+        kept + " Contributed to social media growth from 2,000 to 3,500 followers."), body=_content_body())[0].json()
+    assert out["summary"] == kept and out["rejected"] == 1
+
+
+def test_a_bullet_ends_like_the_users_own(monkeypatch):
+    new = "Membersihkan data penjualan 1.200 baris"
+    dashboard = "Membuat dashboard Looker Studio"
+    answer = _answer(bullets=[_b(new + "."), _b(dashboard + ".", index=None)])
+    assert [b["text"] for b in _post(monkeypatch, answer)[0].json()["bullets"]] == [new, dashboard]
+    body = _req()
+    body["items"][0]["bullets"] = [B1 + "."]
+    answer = _answer(bullets=[_b(new), _b(dashboard, index=None)])
+    assert [b["text"] for b in _post(monkeypatch, answer, body=body)[0].json()["bullets"]] == [new + ".", dashboard + "."]
+
+
+def test_only_a_full_stop_is_no_change(monkeypatch):
+    out = _post(monkeypatch, _answer(bullets=[_b(B1 + ".")]))[0].json()
+    assert out["bullets"] == [] and out["rejected"] == 0
