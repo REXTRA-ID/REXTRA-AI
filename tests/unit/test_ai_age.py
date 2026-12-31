@@ -1,4 +1,4 @@
-"""Ikigai calls the AI provider, so it is only for users aged 18 or older."""
+"""Ikigai calls the AI provider: only for users aged 18 or older who agreed to it."""
 from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 
@@ -22,7 +22,10 @@ from app.db.session import get_db
     (date(2008, 2, 29), "2026-03-01T05:00", "allowed"),
 ])
 def test_ai_access(born, now, want):
-    assert ai_access(born, datetime.fromisoformat(now).replace(tzinfo=timezone.utc)) == want
+    now = datetime.fromisoformat(now).replace(tzinfo=timezone.utc)
+    assert ai_access(born, now, now) == want
+    # Age comes first: someone too young is never asked for consent.
+    assert ai_access(born, None, now) == ("consent_required" if want == "allowed" else want)
 
 
 CALLS = [
@@ -34,17 +37,20 @@ CALLS = [
 
 
 @pytest.mark.parametrize("method,path,service_method", CALLS)
-@pytest.mark.parametrize("years,code", [(17, "age_restricted"), (None, "birth_date_required")])
-def test_ikigai_is_refused_before_the_service_runs(monkeypatch, method, path, service_method, years, code):
+@pytest.mark.parametrize("years,consent,code", [
+    (17, True, "age_restricted"), (None, True, "birth_date_required"), (20, False, "consent_required"),
+])
+def test_ikigai_is_refused_before_the_service_runs(monkeypatch, method, path, service_method, years, consent, code):
     async def never(*_, **__):
         raise AssertionError("the service must not run")
 
     monkeypatch.setattr(ikigai.IkigaiService, service_method, never, raising=False)
     born = None if years is None else date.today() - timedelta(days=365 * years)
+    agreed = datetime.now(timezone.utc) if consent else None
     app = FastAPI()
     app.include_router(ikigai.router)
     app.dependency_overrides[get_db] = lambda: None
-    app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(id=1, role="USER", birth_date=born)
+    app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(id=1, role="USER", birth_date=born, ai_consent_at=agreed)
     body = {"session_token": "tok"} if method == "POST" else None
     res = TestClient(app).request(method, path, json=body)
     assert res.status_code == 403, res.text

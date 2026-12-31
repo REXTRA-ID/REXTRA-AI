@@ -7,7 +7,7 @@ from app.db.models.user import User
 
 GO_USER_COLUMNS = {
     "id", "profile_image_url", "fullname", "email", "password",
-    "is_verified", "phone_number", "role", "birth_date",
+    "is_verified", "phone_number", "role", "birth_date", "ai_consent_at",
 }
 
 

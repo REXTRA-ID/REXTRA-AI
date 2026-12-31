@@ -320,14 +320,14 @@ class ResultService:
         letters   = list(code_obj.riasec_code)
         top_types = [{"letter": l, "name": RIASEC_LETTER_NAMES.get(l, l)} for l in letters]
 
-        if ai_access(user.birth_date) == "allowed":
+        if ai_access(user.birth_date, user.ai_consent_at) == "allowed":
             about_code = await PersonalityService.get_personality_about_text(
                 riasec_code=code_obj.riasec_code,
                 riasec_title=code_obj.riasec_title,
                 riasec_description=code_obj.riasec_description or "",
             )
         else:
-            # RIASEC is open to every age, the AI provider is not: REXTRA's own text.
+            # RIASEC is open to everyone, the AI provider is not: REXTRA's own text.
             about_code = code_obj.riasec_description or ""
 
         # === PERBAIKAN TEMUAN 6: Tambah 5 field dari riasec_codes ===

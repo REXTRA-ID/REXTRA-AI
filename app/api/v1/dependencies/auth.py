@@ -124,18 +124,19 @@ async def require_active_membership(
     return current_user
 
 
-AI_AGE_MESSAGES = {
+AI_ACCESS_MESSAGES = {
     "birth_date_required": "Isi tanggal lahirmu dulu untuk memakai fitur AI. Token tidak terpotong.",
     "age_restricted": "Fitur AI hanya untuk usia 18 tahun ke atas. Token tidak terpotong.",
+    "consent_required": "Setujui dulu pemakaian AI di Profil, bagian Fitur AI dan datamu. Token tidak terpotong.",
 }
 
 
-async def require_ai_age(current_user: User = Depends(require_active_membership)) -> User:
+async def require_ai_access(current_user: User = Depends(require_active_membership)) -> User:
     """For routes that may call the AI provider; runs before any token is charged."""
-    access = ai_access(current_user.birth_date)
+    access = ai_access(current_user.birth_date, current_user.ai_consent_at)
     if access != "allowed":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail={"error": access, "message": AI_AGE_MESSAGES[access]},
+            detail={"error": access, "message": AI_ACCESS_MESSAGES[access]},
         )
     return current_user

@@ -14,7 +14,7 @@ from typing import Union
 
 from app.db.session import get_db
 from app.core.rate_limit import limiter
-from app.api.v1.dependencies.auth import require_active_membership, require_ai_age
+from app.api.v1.dependencies.auth import require_active_membership, require_ai_access
 from app.api.v1.features.career_profile.services.ikigai_service import IkigaiService
 from app.api.v1.features.career_profile.schemas.ikigai import (
     StartIkigaiRequest,
@@ -73,7 +73,7 @@ async def start_ikigai_session(
     request: Request,
     body: StartIkigaiRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_ai_age),
+    current_user: User = Depends(require_ai_access),
 ):
     """
     Memulai fase Ikigai.
@@ -98,7 +98,7 @@ async def get_ikigai_content(
     request: Request,
     session_token: str,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_ai_age),
+    current_user: User = Depends(require_ai_access),
 ):
     """
     Ambil konten soal Ikigai dari cache Redis atau regenerate jika expired.
@@ -120,7 +120,7 @@ async def submit_dimension(
     request: Request,
     body: SubmitDimensionRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_ai_age),
+    current_user: User = Depends(require_ai_access),
 ):
     """
     Submit jawaban untuk satu dimensi Ikigai.
@@ -165,7 +165,7 @@ async def submit_with_clicks(
     request: Request,
     body: SubmitWithClicksRequest,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_ai_age),
+    current_user: User = Depends(require_ai_access),
 ):
     """
     Batch submit 4 dimensi sekaligus + data klik eksplisit.

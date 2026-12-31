@@ -1,5 +1,5 @@
 """Session resume/cancel, personality after free RIASEC, history scoped to the caller."""
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from unittest.mock import AsyncMock
 
 import pytest
@@ -124,17 +124,19 @@ def test_conflict_includes_test_goal(db, make_user):
     )
 
 
-@pytest.mark.parametrize("born,want", [
-    (date(2000, 1, 2), "teks AI"),
-    (date.today() - timedelta(days=17 * 365), "Teks REXTRA."),
-    (None, "Teks REXTRA."),
+@pytest.mark.parametrize("born,agreed,want", [
+    (date(2000, 1, 2), True, "teks AI"),
+    (date(2000, 1, 2), False, "Teks REXTRA."),
+    (date.today() - timedelta(days=17 * 365), True, "Teks REXTRA."),
+    (None, True, "Teks REXTRA."),
 ])
-async def test_personality_result_after_free_riasec(db, make_user, monkeypatch, born, want):
-    """Open to every age, but only adults get the text written by the AI."""
+async def test_personality_result_after_free_riasec(db, make_user, monkeypatch, born, agreed, want):
+    """Open to everyone, but only adults who agreed to the use of AI get the text written by the AI."""
     ask_ai = AsyncMock(return_value="teks AI")
     monkeypatch.setattr(result_service.PersonalityService, "get_personality_about_text", ask_ai)
     user = make_user()
     user.birth_date = born
+    user.ai_consent_at = datetime.now(timezone.utc) if agreed else None
     db.get(RIASECCode, 1).riasec_description = "Teks REXTRA."
     started = _start(db, user)
     session = SessionService(db).get_session_by_token(started["session_token"])
