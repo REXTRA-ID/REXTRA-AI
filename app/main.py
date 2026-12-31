@@ -13,6 +13,7 @@ from app.api.v1.router import api_v1_router
 from app.db.session import engine
 from app.db.base import Base
 from app.core.config import settings
+from app.core.monitoring import report, start_monitoring
 from app.core.validation import validation_exception_handler
 
 from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
@@ -25,6 +26,8 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
+start_monitoring()
 
 from contextlib import asynccontextmanager
 
@@ -82,6 +85,7 @@ app.add_exception_handler(RequestValidationError, validation_exception_handler)
 @app.exception_handler(SQLAlchemyError)
 async def sqlalchemy_exception_handler(request: Request, exc: SQLAlchemyError):
     """Handle database errors"""
+    report(exc)
     logger.error(f"Database error: {str(exc)}")
     return JSONResponse(
         status_code=500,
@@ -95,6 +99,7 @@ async def sqlalchemy_exception_handler(request: Request, exc: SQLAlchemyError):
 @app.exception_handler(Exception)
 async def general_exception_handler(request: Request, exc: Exception):
     """Handle general exceptions"""
+    report(exc)
     logger.error(f"Unhandled error: {str(exc)}", exc_info=True)
     return JSONResponse(
         status_code=500,

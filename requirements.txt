@@ -14,3 +14,4 @@ prometheus-client
 celery
 PyJWT>=2.8
 anthropic>=2,<3
+sentry-sdk>=3,<4

@@ -41,6 +41,7 @@ python-dateutil==2.9.0.post0
 python-dotenv==1.2.5
 PyYAML==6.0.5
 redis==8.2.1
+sentry-sdk==3.1.0
 six==1.17.0
 slowapi==0.1.10
 sniffio==1.3.1
@@ -51,6 +52,7 @@ truststore==0.10.5
 typing_extensions==4.16.0
 typing-inspection==0.4.5
 tzlocal==5.4.5
+urllib3==2.8.1
 uvicorn==0.58.0
 vine==5.1.0
 wcwidth==0.9.7

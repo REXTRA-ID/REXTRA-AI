@@ -10,6 +10,7 @@ DATABASE_URL = settings.DATABASE_URL
 # Penting untuk DB remote: koneksi stale di-recycle sebelum timeout dari sisi server
 engine = create_engine(
     DATABASE_URL,
+    hide_parameters=True,                        # Error texts must not hold user data
     pool_pre_ping=True,                          # Verify connections before using
     pool_size=settings.SQLALCHEMY_POOL_SIZE,
     max_overflow=settings.SQLALCHEMY_MAX_OVERFLOW,
