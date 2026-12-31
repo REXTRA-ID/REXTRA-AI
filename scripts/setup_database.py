@@ -8,6 +8,7 @@ professions.
 Run: python -m scripts.setup_database
 """
 import json
+import sys
 from pathlib import Path
 
 from sqlalchemy import MetaData, Table, insert, text
@@ -45,7 +46,20 @@ def load_professions(engine) -> int:
     return len(data["professions"])
 
 
+def require_backend_data(engine) -> None:
+    """Stop unless the Go backend finished: its last seeder fills this table.
+
+    create_missing_tables would otherwise create Go's tables in its own shape.
+    """
+    with engine.connect() as conn:
+        found = conn.execute(text("SELECT to_regclass('profession_sub_categories')")).scalar()
+        if found and conn.execute(text("SELECT EXISTS (SELECT 1 FROM profession_sub_categories)")).scalar():
+            return
+    sys.exit("the backend has not prepared this database yet")
+
+
 def main() -> None:
+    require_backend_data(engine)
     create_missing_tables.main()
     import_riasec_questions.main()
     print(f"loaded {load_professions(engine)} professions")
