@@ -21,7 +21,7 @@ Catatan kolom:
     image_url, about_description, riasec_description â†’ nullable (isi bertahap)
 
 âš ï¸  Akses DB:
-    Tabel sudah ada di PostgreSQL online (103.171.84.248:5433/rextra).
+    Tabel sudah ada di PostgreSQL.
     Model ini HANYA merefleksikan tabel â€” tidak membuat atau mengubah tabel.
 """
 

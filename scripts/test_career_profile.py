@@ -10,11 +10,11 @@ API_V1   = f"{BASE_URL}/api/v1"
 OR_KEY   = os.getenv("OPENROUTER_API_KEY", "")
 OR_URL   = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
 OR_MODEL = os.getenv("OPENROUTER_MODEL", "google/gemini-flash-1.5")
-DB_HOST  = os.getenv("DB_HOST", "103.171.84.248")
+DB_HOST  = os.getenv("DB_HOST", "localhost")
 DB_PORT  = int(os.getenv("DB_PORT", "5433"))
 DB_NAME  = os.getenv("DB_NAME", "rextra")
 DB_USER  = os.getenv("DB_USER", "postgres")
-DB_PASS  = os.getenv("DB_PASS", os.getenv("DB_PASSWORD", "password"))
+DB_PASS  = os.getenv("DB_PASS", os.getenv("DB_PASSWORD", ""))
 
 GR="\033[92m"; RD="\033[91m"; YL="\033[93m"; CY="\033[96m"
 MG="\033[95m"; DM="\033[2m"; BD="\033[1m"; RS="\033[0m"

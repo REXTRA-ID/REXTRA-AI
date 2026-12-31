@@ -6,7 +6,7 @@ Relasi  : (1) → (N) profession_sub_categories
 Aturan  : Hard delete. Tidak ada soft delete / is_active / display_order.
 
 ⚠️  Akses DB:
-    Tabel sudah ada di PostgreSQL online (103.171.84.248:5433/rextra).
+    Tabel sudah ada di PostgreSQL.
     Model ini HANYA merefleksikan tabel — tidak membuat atau mengubah tabel.
 """
 

@@ -17,7 +17,7 @@ load_dotenv()
 
 FASTAPI_URL  = "http://localhost:8000"
 API_V1       = f"{FASTAPI_URL}/api/v1"
-GOLANG_HOST  = "http://103.171.84.248"
+GOLANG_HOST  = os.getenv("GOLANG_HOST", "http://localhost:8080")
 REGISTER_URL = f"{GOLANG_HOST}/api/v1/auth/register"
 DB_URL       = os.getenv("DATABASE_URL", "")
 

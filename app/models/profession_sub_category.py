@@ -11,7 +11,7 @@ Constraint DB (sudah ada di tabel):
     UNIQUE (main_category_id, name)
 
 ⚠️  Akses DB:
-    Tabel sudah ada di PostgreSQL online (103.171.84.248:5433/rextra).
+    Tabel sudah ada di PostgreSQL.
     Model ini HANYA merefleksikan tabel — tidak membuat atau mengubah tabel.
 """
 
