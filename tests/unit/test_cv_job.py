@@ -181,3 +181,15 @@ def test_a_skill_may_be_written_in_another_form(monkeypatch, quote, label, kind)
     text = f"Lowongan contoh. Kualifikasi pelamar yang kami cari untuk posisi ini, dibaca sampai selesai ya: {quote}."
     res, _ = _post(monkeypatch, _reply(_req(quote, label, "skill", terms=[label])), text=text)
     assert _requirements(res)[0]["kind"] == kind
+
+
+def test_long_run_of_spaces_does_not_stall_the_or_check():
+    import time
+
+    from app.api.v1.features.cv.job import _OR
+
+    start = time.perf_counter()
+    assert _OR.fullmatch(" " * 30_000 + "x") is None
+    assert time.perf_counter() - start < 0.5
+    for gap in (" atau ", ", atau ", " , or ", " dan/atau ", ",dan / atau "):
+        assert _OR.fullmatch(gap), gap
