@@ -4,3 +4,9 @@ version = "0.1.0"
 
 [tool.setuptools]
 packages = ["app"]
+
+[tool.pytest.ini_options]
+# tests/integration calls the real AI provider and needs a filled database: run it by hand only.
+testpaths = ["tests/unit", "tests/pg", "tests/mocks"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

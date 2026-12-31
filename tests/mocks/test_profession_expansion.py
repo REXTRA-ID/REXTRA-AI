@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock
-from app.api.v1.categories.career_profile.services.profession_expansion import ProfessionExpansionService
+from app.api.v1.features.career_profile.services.profession_expansion import ProfessionExpansionService
 
 @pytest.fixture
 def expansion_service():
@@ -45,15 +45,13 @@ def test_expansion_flat_scores_edge_case(expansion_service):
     # S, E, C mepet tapi tetap di bawah A
     user_scores = {"R": 40, "I": 39, "A": 38, "S": 37, "E": 36, "C": 35}
     
-    # Jalankan expand_candidates (kita hanya cek summary-nya)
-    # Kita mock method repo agar mengembalikan list kosong supaya dia lanjut ke semua tier
-    expansion_service.riasec_repo.get_riasec_code_by_string.return_value = MagicMock(id=1)
-    
+    expansion_service._query_by_code_string = MagicMock(return_value=[])
+    expansion_service._query_by_code_strings = MagicMock(return_value=[])
+
     result = expansion_service.expand_candidates(user_code, 1, user_scores)
-    
-    # Verifikasi metadata
+
     assert result["user_top_3_types"] == ["R", "I", "A"]
-    # Cek apakah congruent_codes_used hanya berisi kombinasi RIA
-    used_codes = result["expansion_summary"].get("congruent_codes_used", [])
+    # Tier 2 hanya mencari kombinasi RIA: S tidak boleh masuk meskipun skornya 37
+    used_codes = expansion_service._query_by_code_strings.call_args_list[0].args[0]
     assert "RAI" in used_codes
-    assert "RIS" not in used_codes # S tidak boleh masuk meskipun skornya 37
+    assert "RIS" not in used_codes

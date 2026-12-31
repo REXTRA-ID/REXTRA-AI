@@ -280,3 +280,13 @@ def test_a_missing_key_stops_the_start_and_is_named(clean_env, name, key):
 def test_an_unknown_provider_stops_the_start(clean_env):
     with pytest.raises(ValidationError, match="AI_PROVIDER"):
         Settings(_env_file=None, AI_PROVIDER="bard", OPENROUTER_API_KEY="k", **BASE)
+
+
+@pytest.mark.parametrize("given, used", [
+    ("postgresql://u:p@db/x", "postgresql+psycopg2://u:p@db/x"),
+    ("postgres://u:p@db/x", "postgresql+psycopg2://u:p@db/x"),
+    ("postgresql+psycopg2://u:p@/x?host=/cloudsql/a", "postgresql+psycopg2://u:p@/x?host=/cloudsql/a"),
+])
+def test_database_address_names_the_installed_driver(clean_env, given, used):
+    s = Settings(_env_file=None, OPENROUTER_API_KEY="k", **{**BASE, "DATABASE_URL": given})
+    assert s.DATABASE_URL == used

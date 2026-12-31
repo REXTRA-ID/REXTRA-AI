@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -68,6 +68,15 @@ class Settings(BaseSettings):
     @property
     def ai_model(self) -> str:
         return getattr(self, f"{self.AI_PROVIDER.upper()}_MODEL")
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def _use_psycopg2(cls, url: str) -> str:
+        # SQLAlchemy 2.1 reads a bare postgresql:// as psycopg 3; this app installs psycopg2.
+        for bare in ("postgresql://", "postgres://"):
+            if url.startswith(bare):
+                return "postgresql+psycopg2://" + url[len(bare):]
+        return url
 
     @model_validator(mode="after")
     def _chosen_provider_has_a_key(self):

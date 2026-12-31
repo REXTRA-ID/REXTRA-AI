@@ -1,6 +1,6 @@
 import pytest
 from typing import Dict
-from app.api.v1.categories.career_profile.services.riasec_service import classify_riasec_code
+from app.api.v1.features.career_profile.services.riasec_service import classify_riasec_code
 
 def test_single_code_classification():
     # Test 1: Single Code
