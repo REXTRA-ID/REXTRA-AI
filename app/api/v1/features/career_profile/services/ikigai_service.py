@@ -882,10 +882,10 @@ class IkigaiService:
             history.status = "completed"
             history.completed_at = datetime.now(timezone.utc)
 
-        # ── AUTO-SAVE user_career_profiles (tes RECOMMENDATION pertama) ──────
+        # ── Profil aktif mengikuti tes terbaru ──────
         try:
             with self.db.begin_nested():
-                UserCareerProfileService(self.db).auto_save_if_first(
+                UserCareerProfileService(self.db).activate_latest(
                     user_id=session.user_id,
                     session=session,
                     top_profession1_id=top_1_id,

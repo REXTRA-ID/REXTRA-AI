@@ -3,7 +3,7 @@
 Service untuk manajemen user_career_profiles.
 
 Dipanggil dari:
-1. ikigai_service._finalize_ikigai()   — trigger otomatis (tes pertama)
+1. riasec_service & ikigai_service      — tes terbaru jadi profil aktif
 2. Router GET  /user-profile           — cek profil aktif
 3. Router POST /user-profile/set-active — set profil baru
 """
@@ -74,6 +74,38 @@ class UserCareerProfileService:
         except Exception as e:
             print(f"DEBUG: Gagal menambahkan profil aktif ke session: {str(e)}")
             raise e
+
+    def activate_latest(
+        self,
+        user_id,
+        session: CareerProfileTestSession,
+        riasec_code: Optional[str] = None,
+        top_profession1_id: Optional[int] = None,
+        top_profession2_id: Optional[int] = None,
+    ) -> UserCareerProfile:
+        """Simpan hasil sesi ini dan jadikan tes terbaru sebagai profil aktif.
+
+        Dipanggil hanya saat RIASEC atau Ikigai benar-benar selesai, bukan
+        saat hasil lama dibuka. Menuntaskan tes yang lebih lama tidak
+        menggeser profil dari tes yang lebih baru. Caller yang commit.
+        """
+        rows = self.db.query(UserCareerProfile).filter(UserCareerProfile.user_id == user_id).all()
+        profile = next((r for r in rows if r.test_session_id == session.id), None)
+        newer_active = any(r.is_active and r.test_session_id > session.id for r in rows)
+        if profile is None:
+            profile = UserCareerProfile(user_id=user_id, test_session_id=session.id)
+            self.db.add(profile)
+        profile.riasec_code = riasec_code
+        profile.top_profession1_id = top_profession1_id
+        profile.top_profession2_id = top_profession2_id
+        profile.is_active = not newer_active
+        if not newer_active:
+            profile.activated_at = datetime.now(timezone.utc)
+            for row in rows:
+                if row is not profile:
+                    row.is_active = False
+        self.db.flush()
+        return profile
 
     # ──────────────────────────────────────────────────────────────────────────
     # GET /career-profile/user-profile

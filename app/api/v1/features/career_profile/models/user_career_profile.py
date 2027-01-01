@@ -6,8 +6,8 @@ Menyimpan profil karier aktif user — hasil tes RECOMMENDATION yang dipilih
 sebagai "profil utama" untuk ditampilkan di dashboard dan digunakan sebagai
 referensi FIT_CHECK.
 
-Tes RECOMMENDATION pertama → auto-insert.
-Tes RECOMMENDATION berikutnya → user bisa set manual via POST /user-profile/set-active.
+Setiap tes yang selesai (RIASEC, lalu Ikigai) → tes terbaru jadi profil aktif.
+User tetap bisa memilih tes lama via POST /user-profile/set-active.
 """
 from sqlalchemy import Column, BigInteger, Boolean, ForeignKey, TIMESTAMP, Index, String
 from sqlalchemy.dialects.postgresql import UUID

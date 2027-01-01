@@ -12,6 +12,8 @@ Mencakup:
 """
 from typing import Dict, List, Tuple, Optional, Any, Set
 from itertools import permutations, combinations
+
+import structlog
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 
@@ -25,7 +27,10 @@ from app.api.v1.features.career_profile.models.riasec import (
 from app.api.v1.features.career_profile.models.ikigai import IkigaiCandidateProfession
 from app.api.v1.features.career_profile.repositories.profession_repo import ProfessionRepository
 from app.api.v1.features.career_profile.schemas.riasec import RIASECAnswerItem
+from app.api.v1.features.career_profile.services.user_career_profile_service import UserCareerProfileService
 from app.db.models.user import User
+
+logger = structlog.get_logger()
 
 
 # ============================================================
@@ -520,6 +525,20 @@ class RIASECService:
             next_step = "fit_check_result"
         else:
             next_step = "ikigai"
+
+        # 13. Profil aktif mengikuti tes terbaru; kegagalannya tidak membatalkan hasil tes
+        try:
+            with self.db.begin_nested():
+                UserCareerProfileService(self.db).activate_latest(
+                    user_id=user.id,
+                    session=session,
+                    riasec_code=code_obj.riasec_code,
+                    top_profession1_id=(
+                        session.target_profession_id if session.test_goal == "FIT_CHECK" else None
+                    ),
+                )
+        except Exception as err:
+            logger.warning("user_career_profile_activate_failed", error=str(err))
 
         # Hitung berapa yang ditampilkan sebagai opsi UI (display_order 1-5)
         display_count = len([c for c in candidates if c["display_order"] <= 5])
